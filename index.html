@@ -374,7 +374,7 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<button type="button" id="mobile-hint-btn" title="아이콘 이름표 보기" aria-label="아이콘 이름표 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>이름표</span></button>
+<button type="button" id="mobile-hint-btn" title="메뉴 이름표 보기" aria-label="메뉴 이름표 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>메뉴 이름</span></button>
 <button type="button" id="menu-toggle" aria-label="메뉴 끄기" title="메뉴 끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>메뉴 끄기</span></button>
 <div id="top-bar">
   <button type="button" class="ctrl-btn" id="btn-bg"><span class="m-ico"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span><span class="m-txt">배경</span><span class="m-val">겨울밤</span></button>
@@ -404,7 +404,9 @@
 
 
 <div id="qa-bar">
-  <button type="button" class="qa-btn" data-sec="304">5분전</button>
+  <button type="button" class="qa-btn" data-sec="300">5분전</button>
+  <button type="button" class="qa-btn" data-sec="180">3분전</button>
+  <button type="button" class="qa-btn" data-sec="120">2분전</button>
   <button type="button" class="qa-btn" data-sec="64">1분전</button>
   <button type="button" class="qa-btn" data-sec="12">10초전</button>
   <button type="button" class="qa-btn" data-sec="0">실시간</button>
@@ -464,12 +466,12 @@
   <div id="merry" title="피날레 중 터치하여 컨트롤 열기">MERRY CHRISTMAS</div>
   <div id="finale-hud" aria-label="피날레 컨트롤">
     <div class="fh-steps">
-      <button type="button" class="fh-chip" data-jump="3" title="1막 · 개막">1막 개막</button>
-      <button type="button" class="fh-chip" data-jump="30" title="2막 · 파동">2막 파동</button>
-      <button type="button" class="fh-chip" data-jump="120" title="3막 · 여운">3막 여운</button>
-      <button type="button" class="fh-chip" data-jump="185" title="4막 · 환희">4막 환희</button>
-      <button type="button" class="fh-chip" data-jump="255" title="5막 · 대향연">5막 대향연</button>
-      <button type="button" class="fh-chip" data-jump="290" title="6막 · 여명">6막 여명</button>
+      <button type="button" class="fh-chip" data-jump="3" title="1막 · 점등">1막 점등</button>
+      <button type="button" class="fh-chip" data-jump="30" title="2막 · 불꽃">2막 불꽃</button>
+      <button type="button" class="fh-chip" data-jump="120" title="3막 · 소원">3막 소원</button>
+      <button type="button" class="fh-chip" data-jump="185" title="4막 · 환호">4막 환호</button>
+      <button type="button" class="fh-chip" data-jump="255" title="5막 · 환호">5막 환호</button>
+      <button type="button" class="fh-chip" data-jump="290" title="6막 · 온기">6막 온기</button>
     </div>
     <span class="fh-time" id="fh-time">05:00</span>
     <button type="button" class="fh-stop" id="fh-stop">중지</button>
@@ -922,13 +924,13 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
     const n = wishList.length;
     if (n === 0) { finaleNextWishAt = 9999; return; }
     if (n <= 2) {
-      if (finaleWishCursor === 0) finaleNextWishAt = Math.max(elapsedNow + 4.0, 29.0 + Math.random() * 4.0);
-      else if (finaleWishCursor === 1) finaleNextWishAt = Math.max(elapsedNow + 18.0, 128.0 + Math.random() * 14.0);
-      else if (finaleWishCursor === 2) finaleNextWishAt = Math.max(elapsedNow + 22.0, 208.0 + Math.random() * 16.0);
+      if (finaleWishCursor === 0) finaleNextWishAt = Math.max(elapsedNow + 2.5, 120.0 + Math.random() * 4.0);
+      else if (finaleWishCursor === 1) finaleNextWishAt = Math.min(182.0, Math.max(elapsedNow + 14.0, 148.0 + Math.random() * 12.0));
+      else if (finaleWishCursor === 2) finaleNextWishAt = Math.min(182.0, Math.max(elapsedNow + 14.0, 170.0 + Math.random() * 8.0));
       else finaleNextWishAt = 9999;
     } else {
-      const gap = 15.0 + Math.random() * 9.0;
-      finaleNextWishAt = Math.max(29.0, elapsedNow + gap);
+      const gap = 10.0 + Math.random() * 6.0;
+      finaleNextWishAt = Math.min(182.0, Math.max(120.0, elapsedNow + gap));
     }
   }
   function syncFinaleTimerFromEpoch() {
@@ -980,7 +982,7 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
     finaleStartEpoch = Date.now();
     finaleEndsEpoch = finaleStartEpoch + FINALE_DURATION * 1000;
     finaleTimer = FINALE_DURATION; lastSalvoBucket = -1;
-    finaleWishCursor = 0; finaleNextWishAt = wishList.length > 0 ? (28.0 + Math.random() * 4.0) : 9999;
+    finaleWishCursor = 0; finaleNextWishAt = wishList.length > 0 ? (120.0 + Math.random() * 4.0) : 9999;
     finaleWishEchoDone = false; finaleOpeningDone = false; finaleShowStep = -1;
     finaleQueue = []; finaleNextBurstAt = 3.2; finaleBloomFlash = 0; finaleRimAlpha = 0;
     bigSecEl.classList.remove('show');
@@ -997,12 +999,12 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
     }));
   }
   const ACT_PALETTES = {
-    1: ['#f43f5e', '#3b82f6', '#fb923c', '#fde68a'],                         // 1막 개막: 루비 레드 · 로열 블루 · 오렌지 · 골드
-    2: ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7'],   // 2막 파동: 레인보우
-    3: ['#8b5cf6', '#c4b5fd', '#fde68a', '#fb7185'],                         // 3막 여운: 바이올렛 · 라벤더 · 샴페인 · 로즈
-    4: ['#10b981', '#22d3ee', '#e879f9', '#fb7185'],                         // 4막 환희: 에메랄드 · 아쿠아 · 마젠타 · 코랄
-    5: ['#f43f5e', '#fb923c', '#fde68a', '#10b981', '#22d3ee', '#a855f7', '#e879f9', '#3b82f6'], // 5막 대향연: 전 색상 + 색변화
-    6: ['#fde68a', '#fffbeb']                                                // 6막 여명: 웜 골드 · 아이보리
+    1: ['#f43f5e', '#3b82f6', '#fb923c', '#fde68a'],                         // 1막 점등: 루비 레드 · 로열 블루 · 오렌지 · 골드
+    2: ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7'],   // 2막 불꽃: 레인보우
+    3: ['#8b5cf6', '#c4b5fd', '#fde68a', '#fb7185'],                         // 3막 소원: 바이올렛 · 라벤더 · 샴페인 · 로즈
+    4: ['#10b981', '#22d3ee', '#e879f9', '#fb7185'],                         // 4막 환호: 에메랄드 · 아쿠아 · 마젠타 · 코랄
+    5: ['#f43f5e', '#fb923c', '#fde68a', '#10b981', '#22d3ee', '#a855f7', '#e879f9', '#3b82f6'], // 5막 환호: 전 색상 + 색변화
+    6: ['#fde68a', '#fffbeb']                                                // 6막 온기: 웜 골드 · 아이보리
   };
   let actRainIdx = 0;
   let guardShowT = -1, lastGuardActive = false;
@@ -1025,12 +1027,12 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
     return pal[Math.floor(Math.random() * pal.length)];
   }
   function getFinalePhaseInfo(elapsed) {
-    if (elapsed < 30.0) return { key: 'act1', label: '1막 · 개막', jump: 3 };
-    if (elapsed < 120.0) return { key: 'act2', label: '2막 · 파동', jump: 30 };
-    if (elapsed < 185.0) return { key: 'act3', label: '3막 · 여운', jump: 120 };
-    if (elapsed < 255.0) return { key: 'act4', label: '4막 · 환희', jump: 185 };
-    if (elapsed < 290.0) return { key: 'act5', label: '5막 · 대향연', jump: 255 };
-    return { key: 'act6', label: '6막 · 여명', jump: 290 };
+    if (elapsed < 30.0) return { key: 'act1', label: '1막 · 점등', jump: 3 };
+    if (elapsed < 120.0) return { key: 'act2', label: '2막 · 불꽃', jump: 30 };
+    if (elapsed < 185.0) return { key: 'act3', label: '3막 · 소원', jump: 120 };
+    if (elapsed < 255.0) return { key: 'act4', label: '4막 · 환호', jump: 185 };
+    if (elapsed < 290.0) return { key: 'act5', label: '5막 · 환호', jump: 255 };
+    return { key: 'act6', label: '6막 · 온기', jump: 290 };
   }
   function playPhaseTransitionCue(step) {
     if (step === 2) playFantasyBell([523.25, 659.25, 783.99], 0.08, 0.9, 0.075);
@@ -1071,8 +1073,8 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
     else if (clamped >= 120) { finaleShowStep = 3; playPhaseTransitionCue(3); }
     else if (clamped >= 30) { finaleShowStep = 2; playPhaseTransitionCue(2); }
     else { finaleShowStep = 0; finaleOpeningDone = false; finaleNextBurstAt = 3.2; }
-    if (wishList.length > 0 && clamped < 274) {
-      finaleNextWishAt = Math.max(clamped + 4.5, clamped < 28 ? 29.0 : clamped + 7.5);
+    if (wishList.length > 0 && clamped < 185) {
+      finaleNextWishAt = Math.max(clamped + 3.5, clamped < 120 ? 120.0 : clamped + 7.5);
     }
     lastHudSec = -1; lastHudPhase = '';
     document.body.classList.add('finale-active');
@@ -1196,7 +1198,7 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
   });
   function resetQaAndFinale() {
     virtualOffsetMs = 0; lastTriggeredMidnightYear = -1; lastCdSec = -1; lastRenderedSec = -999;
-    finaleTimer = 0; finaleStartEpoch = 0; finaleEndsEpoch = 0; finaleShowStep = -1; finaleWaveCd = 0; finaleWishCursor = 0; finaleNextWishAt = 29.0;
+    finaleTimer = 0; finaleStartEpoch = 0; finaleEndsEpoch = 0; finaleShowStep = -1; finaleWaveCd = 0; finaleWishCursor = 0; finaleNextWishAt = 120.0;
     finaleQueue = []; finaleNextBurstAt = 3.2; finaleWishEchoDone = false; finaleOpeningDone = false;
     finaleBloomFlash = 0; finaleRimAlpha = 0; lastSalvoBucket = -1;
     fws.length = 0; rockets.length = 0; textFwPts.length = 0; smokePuffs.length = 0; ashPts.length = 0;
@@ -1388,7 +1390,7 @@ const themes = [
     return W >= H ? 1.62 : 1.12;
   }
   let finaleBloomFlash = 0, finaleRimAlpha = 0, finaleRimCol = '#ffd700';
-  let finaleShowStep = -1, finaleWaveCd = 0, finaleWishCursor = 0, finaleNextWishAt = 14.0, lastSalvoBucket = -1;
+  let finaleShowStep = -1, finaleWaveCd = 0, finaleWishCursor = 0, finaleNextWishAt = 120.0, lastSalvoBucket = -1;
   const smokePuffs = [], ashPts = [];
   let cachedSkyGrad = null, cachedSkyKey = '';
   const ambBg = { r1: 15, g1: 28, b1: 51, r2: 5, g2: 9, b2: 20, wr1: 244, wg1: 247, wb1: 251, wr2: 219, wg2: 231, wb2: 243 };
@@ -2267,8 +2269,16 @@ function applyTreeShape(mode) {
     playChime(659.25, 0.55, 0.1);
     const meta = sealMeta[selectedSealCol] || sealMeta['#AE0001'];
     if (finaleTimer > 0) {
-      spawnTextFirework(text, selectedSealCol);
-      showToast(`🎆 '${text}' 소원이 밤하늘 불꽃 글씨로 피어오릅니다!`);
+      const elapsed = FINALE_DURATION - finaleTimer;
+      if (elapsed >= 120.0 && elapsed < 185.0) {
+        spawnTextFirework(text, selectedSealCol);
+        showToast(`🎆 '${text}' 소원이 3막의 밤하늘 불꽃 글씨로 피어오릅니다!`);
+      } else if (elapsed < 120.0) {
+        finaleNextWishAt = Math.min(182.0, Math.max(120.0, 120.0 + Math.random() * 4.0));
+        showToast(`💌 '${text}' 소원을 마법 서신에 담았습니다. 3막 소원 불꽃으로 보여드립니다.`);
+      } else {
+        showToast(`💌 '${text}' 소원이 마법 서신에 담겼습니다. 다음 피날레 3막 소원 구간에 표시됩니다.`);
+      }
     } else {
       showToast(`📜 ${meta.name}가 소환되어 마법 서신 띠를 두릅니다!`);
     }
@@ -4548,10 +4558,16 @@ let secretPropHit = { x: -999, y: -999, r: 0, mode: -1 }, secretPropHits = [], b
         finaleOpeningDone = true;
         finaleShowStep = 1;
         finaleBloomFlash = 1.0;
+        showToast('🎆 1막 · 점등 — 강렬한 불꽃 쇼가 하늘을 밝힙니다!');
         addFirework(W * 0.5, H * (fp.isPortrait ? 0.22 : 0.24), 'brocade', '#f43f5e');
         addFirework(W * 0.5, H * (fp.isPortrait ? 0.22 : 0.24), 'pistil', '#3b82f6');
+        addFirework(W * (fp.isPortrait ? 0.32 : 0.34), H * 0.28, 'palm', '#fb923c');
+        addFirework(W * (fp.isPortrait ? 0.68 : 0.66), H * 0.28, 'palm', '#fde68a');
+        addFirework(W * 0.5, H * (fp.isPortrait ? 0.13 : 0.16), 'chrys', '#fffbeb');
         if (fp.isPortrait) {
-          launchMine(W * 0.5, 13);
+              launchMine(W * 0.22, 13, '#f43f5e');
+              launchMine(W * 0.78, 13, '#3b82f6');
+              launchMine(W * 0.5, 16, '#fde68a');
         } else {
           launchMine(W * 0.24, 12);
           launchMine(W * 0.76, 12);
@@ -4596,7 +4612,7 @@ let secretPropHit = { x: -999, y: -999, r: 0, mode: -1 }, secretPropHits = [], b
       }
 
       // Wish Calligraphy anticipation pause (1.2s before wish appears) & spotlight ducking
-      const wishComingSoon = (wishList.length > 0 && elapsed < 276.0 && textFwPts.length === 0 && (finaleNextWishAt - elapsed) <= 1.25 && (finaleNextWishAt - elapsed) > 0);
+      const wishComingSoon = (wishList.length > 0 && elapsed >= 120.0 && elapsed < 185.0 && textFwPts.length === 0 && (finaleNextWishAt - elapsed) <= 1.25 && (finaleNextWishAt - elapsed) > 0);
       const wishDucking = textFwPts.length > 0 || wishComingSoon;
 
       // Spawn queued non-uniform bursts
@@ -4636,14 +4652,14 @@ let secretPropHit = { x: -999, y: -999, r: 0, mode: -1 }, secretPropHits = [], b
               finaleQueue.push({ at: elapsed + k * (0.16 + Math.random() * 0.12), kind: 'rocket', sx: W * (0.35 + frac * 0.3), tx: W * xf, ty: H * yf, type: types[Math.floor(Math.random() * types.length)] });
             }
             if (Math.random() < 0.55) finaleQueue.push({ at: elapsed + 0.1, kind: 'mine', cx: W * (fp.isPortrait ? 0.5 : (Math.random() < 0.5 ? 0.28 : 0.72)), cnt: 11, col: '#fde68a' });
-            finaleNextBurstAt = elapsed + 2.0 + Math.random() * 1.4;
+            finaleNextBurstAt = elapsed + 0.92 + Math.random() * 0.82;
           } else {
             // Dual high-impact + breath
             const t1 = types[Math.floor(Math.random() * types.length)];
             const t2 = types[Math.floor(Math.random() * types.length)];
             finaleQueue.push({ at: elapsed, kind: 'rocket', sx: W * 0.36, tx: W * (fp.xMin + 0.08), ty: ryRand(-0.02), type: t1 });
             finaleQueue.push({ at: elapsed + 0.18 + Math.random() * 0.22, kind: 'rocket', sx: W * 0.64, tx: W * (fp.xMax - 0.08), ty: ryRand(0.02), type: t2 });
-            finaleNextBurstAt = elapsed + (Math.random() < 0.35 ? 0.95 : 1.85) + Math.random() * 0.95;
+            finaleNextBurstAt = elapsed + 0.78 + Math.random() * 0.72;
           }
         } else if (elapsed < 120.0) {
           // Development: non-uniform bursts & breaths
@@ -4721,7 +4737,7 @@ let secretPropHit = { x: -999, y: -999, r: 0, mode: -1 }, secretPropHits = [], b
       }
 
       // Wish Calligraphy Fireworks queue with irregular adaptive timing
-      if (wishList.length > 0 && elapsed >= finaleNextWishAt && elapsed < 276.0 && textFwPts.length === 0) {
+      if (wishList.length > 0 && elapsed >= 120.0 && elapsed >= finaleNextWishAt && elapsed < 185.0 && textFwPts.length === 0) {
         const w = wishList[finaleWishCursor % wishList.length];
         finaleWishCursor++;
         finaleWishEchoDone = false;
@@ -4740,20 +4756,23 @@ let secretPropHit = { x: -999, y: -999, r: 0, mode: -1 }, secretPropHits = [], b
       // Phase transition sound cues & atmosphere pulses (steps 2..6)
       if (elapsed >= 30.0 && finaleShowStep < 2) {
         finaleShowStep = 2; playPhaseTransitionCue(2);
+        showToast('🎇 2막 · 불꽃 — 폭죽이 쏟아지는 본편이 이어집니다.');
       } else if (elapsed >= 120.0 && finaleShowStep < 3) {
         finaleShowStep = 3; playPhaseTransitionCue(3);
-        showToast('💜 3막 · 여운 — 보랏빛 불꽃과 황금 눈발이 이어집니다.');
+        showToast('💜 3막 · 소원 — 마법 서신 불꽃 글씨와 보랏빛 눈발이 이어집니다.');
       } else if (elapsed >= 185.0 && finaleShowStep < 4) {
         finaleShowStep = 4; finaleBloomFlash = Math.max(finaleBloomFlash, 0.45);
         playPhaseTransitionCue(4);
+        showToast('🎉 4막 · 환호 — 좌우 사선 폭발로 환호의 에너지가 높아집니다.');
       } else if (elapsed >= 255.0 && finaleShowStep < 5) {
         finaleShowStep = 5; finaleBloomFlash = Math.max(finaleBloomFlash, 0.65);
         playPhaseTransitionCue(5);
         if (fp.isPortrait) launchMine(W * 0.5, 13, '#fde68a');
         else { launchMine(W * 0.22, 12, '#fde68a'); launchMine(W * 0.78, 12, '#fde68a'); }
-        showToast('🎆 5막 · 대향연 — 다채로운 색변화 불꽃이 펼쳐집니다!');
+        showToast('🎆 5막 · 환호 — 다채로운 색변화 불꽃이 환호의 절정으로 펼쳐집니다!');
       } else if (elapsed >= 290.0 && finaleShowStep < 6) {
         finaleShowStep = 6; playPhaseTransitionCue(6);
+        showToast('✨ 6막 · 온기 — 금빛 재와 잔상으로 따뜻하게 마무리합니다.');
       }
       if (elapsed >= 255.0 && elapsed < 289.0 && Math.random() < 0.015) {
         finaleBloomFlash = Math.max(finaleBloomFlash, 0.24 + Math.random() * 0.16);
@@ -5004,7 +5023,7 @@ korokPartyTimer = Math.max(0, korokPartyTimer - dt);
     ctx.globalAlpha = 1;
     if (!(cam3DActive && camViewIdx === 2) && spNow.z > treeCenterZ && spNow.sc > 0) drawSantaSleigh(spNow.x, spNow.y, spNow.sc * 0.95, sleighDir, t, sleighIdx);
 
-    const isWishSpot = finaleTimer > 0 && (textFwPts.length > 0 || (wishList.length > 0 && elapsed < 276.0 && (finaleNextWishAt - elapsed) <= 1.25 && (finaleNextWishAt - elapsed) > 0));
+    const isWishSpot = finaleTimer > 0 && (textFwPts.length > 0 || (wishList.length > 0 && elapsed >= 120.0 && elapsed < 185.0 && (finaleNextWishAt - elapsed) <= 1.25 && (finaleNextWishAt - elapsed) > 0));
     const targetTreeDim = isWishSpot ? 0.42 : Math.min(1.0, 0.78 + (finaleTimer > 0 ? finaleRimAlpha * 0.22 : 0));
     treeDimCur += (targetTreeDim - treeDimCur) * Math.min(1, dt * 4.2);
     const treeDim = treeDimCur;
