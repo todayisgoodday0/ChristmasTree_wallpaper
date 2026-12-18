@@ -44,9 +44,9 @@
   body.white-mode .ctrl-btn .m-val { color: #b91c1c; }
   body.white-mode .ctrl-btn.active { background: #e11d48; border-color: #be123c; color: #ffffff; }
 
-  #toast-msg { position: fixed; top: max(18px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); padding: 9px 20px; border-radius: 22px; background: rgba(15, 23, 42, 0.92); border: 1.5px solid rgba(255, 215, 0, 0.65); color: #fffbeb; font-size: 13.5px; pointer-events: none; opacity: 0; transition: opacity 0.25s; z-index: 45; white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis; }
-  #toast-msg.show { opacity: 1; }
-  body.white-mode #toast-msg { background: rgba(255, 255, 255, 0.95); border-color: #d92638; color: #1e293b; }
+  #toast-msg { position: fixed; top: max(70px, calc(env(safe-area-inset-top) + 58px)); left: 50%; transform: translateX(-50%) translateY(-4px); padding: 7px 12px; border-radius: 18px; background: rgba(15, 25, 45, 0.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 225, 140, 0.38); color: #fff8e7; box-shadow: 0 4px 14px rgba(0,0,0,0.35); font-size: 11.5px; font-weight: 600; pointer-events: none; opacity: 0; transition: opacity 0.25s, transform 0.25s; z-index: 45; white-space: nowrap; max-width: min(90vw, 520px); overflow: hidden; text-overflow: ellipsis; }
+  #toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  body.white-mode #toast-msg { background: rgba(255, 255, 255, 0.88); border-color: rgba(30, 65, 110, 0.30); color: #162b46; }
   #big-sec-cd { position: fixed; top: 22%; left: 50%; transform: translate(-50%, -50%) scale(0.5); opacity: 0; pointer-events: none; z-index: 24; font-family: 'Georgia', serif; font-size: clamp(64px, 13vw, 118px); font-weight: bold; color: rgba(255, 251, 235, 0.92); text-shadow: 0 0 24px rgba(255,215,0,0.85), 0 0 55px rgba(255,140,0,0.65); transition: transform 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28), opacity 0.3s; }
   body.white-mode #big-sec-cd { color: #b91c1c; text-shadow: 0 2px 18px rgba(255,255,255,0.95); }
   #big-sec-cd.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
@@ -57,6 +57,7 @@
   #finale-hint-sub { display: none; margin-top: 2px; font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 11px; color: rgba(254, 243, 199, 0.68); letter-spacing: 0.02em; pointer-events: none; transition: opacity 0.35s ease; }
   body.finale-active #finale-hint-sub { display: block; }
   body.finale-active #date-badge { display: none; }
+  body.countdown-active #date-badge { display: none; }
   #finale-hud { position: relative; pointer-events: auto; width: min(95vw, 600px); display: none; align-items: center; justify-content: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(10, 16, 30, 0.72); border: 1px solid rgba(253, 224, 71, 0.36); color: #fef3c7; font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; box-sizing: border-box; opacity: 0; transform: translateY(4px); transition: opacity 0.32s ease, transform 0.32s ease; }
   body.finale-active #finale-hud.open { display: flex; opacity: 1; transform: translateY(0); }
   body.finale-active #finale-hud.open ~ #finale-hint-sub { display: none; }
@@ -75,12 +76,12 @@
     #finale-hint-sub { font-size: 10px; }
   }
   .qa-btn { cursor: pointer; padding: 4px 9px; border-radius: 10px; border: 1px solid rgba(255,215,0,0.5); background: #1e293b; color: #fde68a; font-size: 11px; }
-  #crystal-timer { position: fixed; top: max(48px, calc(env(safe-area-inset-top) + 38px)); left: 50%; transform: translateX(-50%) scale(0.85); opacity: 0; pointer-events: none; z-index: 22; padding: 10px 26px 12px; border-radius: 36px; background: rgba(10, 22, 44, 0.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1.5px solid rgba(255, 215, 0, 0.75); box-shadow: 0 0 24px rgba(255, 215, 0, 0.35), inset 0 0 12px rgba(255, 255, 255, 0.15); text-align: center; transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); overflow: hidden; }
-  #crystal-timer.active { opacity: 1; transform: translateX(-50%) scale(1); animation: breathGlow 2s infinite alternate; }
+  #crystal-timer { position: fixed; right: max(24px, calc(env(safe-area-inset-right) + 24px)); bottom: max(24px, calc(env(safe-area-inset-bottom) + 24px)); left: auto; transform: translateY(10px) scale(0.92); transform-origin: right bottom; opacity: 0; pointer-events: none; z-index: 22; padding: 4px 10px 5px; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; text-align: right; transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); overflow: visible; }
+  #crystal-timer.active { opacity: 0.92; transform: translateY(0) scale(1); animation: none; }
   @keyframes breathGlow { from { box-shadow: 0 0 18px rgba(255,215,0,0.3); } to { box-shadow: 0 0 34px rgba(255,215,0,0.75); } }
-  #ct-label { font-size: 10.5px; letter-spacing: 2px; color: #fde68a; font-family: 'Georgia', serif; margin-bottom: 2px; }
-  #ct-val { font-size: clamp(22px, 5vw, 28px); font-weight: bold; color: #ffffff; font-family: 'Georgia', serif; text-shadow: 0 0 12px rgba(255, 215, 0, 0.85); font-variant-numeric: tabular-nums; }
-  #crystal-timer::after { content: ''; position: absolute; bottom: 0; left: 0; height: 3.5px; width: var(--cd-pct, 100%); background: linear-gradient(90deg, #f59e0b, #fde047, #ffffff); box-shadow: 0 0 8px #ffd700; transition: width 0.25s linear; }
+  #ct-label { font-size: 8.5px; letter-spacing: 1.2px; color: #fde68a; font-family: 'Georgia', serif; margin-bottom: 0; text-shadow: 0 1px 6px rgba(0,0,0,0.8); }
+  #ct-val { font-size: clamp(18px, 3.2vw, 26px); font-weight: bold; color: #ffffff; font-family: 'Georgia', serif; text-shadow: 0 0 10px rgba(255, 215, 0, 0.72), 0 2px 8px rgba(0,0,0,0.82); font-variant-numeric: tabular-nums; }
+  #crystal-timer::after { content: ''; position: absolute; right: 8px; bottom: -2px; left: auto; height: 1.5px; width: var(--cd-pct, 100%); max-width: 110px; background: linear-gradient(90deg, rgba(245,158,11,0.25), #fde047, #ffffff); box-shadow: 0 0 6px #ffd700; transition: width 0.25s linear; }
 
   .parchment-modal {
     position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(1);
@@ -169,6 +170,32 @@
   }
   @keyframes glow { from { opacity: 0.88; transform: scale(0.99); } to { opacity: 1; transform: scale(1.02); } }
 
+  @media (max-width: 560px) and (orientation: portrait) {
+    #crystal-timer {
+      right: auto;
+      left: 50%;
+      bottom: max(188px, calc(env(safe-area-inset-bottom) + 188px));
+      transform: translateX(-50%) translateY(8px) scale(0.94) rotate(0deg);
+      transform-origin: center bottom;
+      padding: 4px 10px 6px;
+      border-radius: 0;
+      z-index: 32;
+    }
+    #crystal-timer.active {
+      transform: translateX(-50%) translateY(0) scale(0.94) rotate(0deg);
+    }
+    #ct-label {
+      font-size: 8.5px;
+      letter-spacing: 1.1px;
+    }
+    #ct-val {
+      font-size: clamp(20px, 6vw, 26px);
+    }
+  }
+  body.snowglobe-mode.countdown-active #crystal-timer {
+    bottom: max(188px, calc(env(safe-area-inset-bottom) + 188px));
+  }
+
   #date-badge { pointer-events: auto; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 7px 20px; border-radius: 30px; background: rgba(10, 20, 38, 0.72); border: 1px solid rgba(255, 225, 140, 0.35); color: #f0f4f8; font-size: clamp(12px, 1.35vw, 14px); font-variant-numeric: tabular-nums; white-space: nowrap; }
   body.white-mode #date-badge { background: rgba(255, 255, 255, 0.88); border-color: rgba(30, 65, 110, 0.25); color: #1b3250; }
   #clock-str { font-weight: bold; color: #a5f3fc; }
@@ -241,6 +268,17 @@
     #merry { font-size: 20px; letter-spacing: 2px; }
   }
   @media (orientation: landscape) and (max-height: 500px) {
+    #toast-msg {
+      top: max(12px, env(safe-area-inset-top));
+      left: 64px;
+      transform: translateY(-4px);
+      max-width: calc(100vw - 128px);
+      font-size: 10.5px;
+      padding: 6px 10px;
+    }
+    #toast-msg.show {
+      transform: translateY(0);
+    }
     .ctrl-btn {
       animation: none;
       transform: none;
@@ -284,17 +322,19 @@
       bottom: max(8px, env(safe-area-inset-bottom));
       gap: 4px;
     }
-    #merry,
-    #merry.finale-logo {
-      position: fixed;
-      top: max(48px, calc(env(safe-area-inset-top) + 44px));
-      left: 50%;
-      transform: translateX(-50%) !important;
-      animation: none !important;
-      z-index: 21;
-      font-size: clamp(18px, 3.2vw, 28px);
-      letter-spacing: 0.12em;
-      padding: 2px 10px;
+    #crystal-timer {
+      right: max(102px, calc(env(safe-area-inset-right) + 102px));
+      bottom: max(52px, calc(env(safe-area-inset-bottom) + 52px));
+      left: auto;
+      top: auto;
+      transform: translateY(8px) rotate(0deg) scale(0.86);
+      transform-origin: right bottom;
+      padding: 3px 8px 4px;
+      border-radius: 0;
+      z-index: 32;
+    }
+    #crystal-timer.active {
+      transform: translateY(0) rotate(0deg) scale(0.86);
     }
     #merry.finale-logo {
       gap: 8px;
@@ -374,7 +414,7 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<button type="button" id="mobile-hint-btn" title="아이콘 이름표 보기" aria-label="아이콘 이름표 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>이름표</span></button>
+<button type="button" id="mobile-hint-btn" title="메뉴 이름표 보기" aria-label="메뉴 이름표 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>메뉴 이름</span></button>
 <button type="button" id="menu-toggle" aria-label="메뉴 끄기" title="메뉴 끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>메뉴 끄기</span></button>
 <div id="top-bar">
   <button type="button" class="ctrl-btn" id="btn-bg"><span class="m-ico"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span><span class="m-txt">배경</span><span class="m-val">겨울밤</span></button>
@@ -404,7 +444,9 @@
 
 
 <div id="qa-bar">
-  <button type="button" class="qa-btn" data-sec="304">5분전</button>
+  <button type="button" class="qa-btn" data-sec="300">5분전</button>
+  <button type="button" class="qa-btn" data-sec="180">3분전</button>
+  <button type="button" class="qa-btn" data-sec="120">2분전</button>
   <button type="button" class="qa-btn" data-sec="64">1분전</button>
   <button type="button" class="qa-btn" data-sec="12">10초전</button>
   <button type="button" class="qa-btn" data-sec="0">실시간</button>
@@ -464,12 +506,12 @@
   <div id="merry" title="피날레 중 터치하여 컨트롤 열기">MERRY CHRISTMAS</div>
   <div id="finale-hud" aria-label="피날레 컨트롤">
     <div class="fh-steps">
-      <button type="button" class="fh-chip" data-jump="3" title="1막 · 개막">1막 개막</button>
-      <button type="button" class="fh-chip" data-jump="30" title="2막 · 파동">2막 파동</button>
-      <button type="button" class="fh-chip" data-jump="120" title="3막 · 여운">3막 여운</button>
-      <button type="button" class="fh-chip" data-jump="185" title="4막 · 환희">4막 환희</button>
-      <button type="button" class="fh-chip" data-jump="255" title="5막 · 대향연">5막 대향연</button>
-      <button type="button" class="fh-chip" data-jump="290" title="6막 · 여명">6막 여명</button>
+      <button type="button" class="fh-chip" data-jump="3" title="1막 · 점등">1막 점등</button>
+      <button type="button" class="fh-chip" data-jump="30" title="2막 · 불꽃">2막 불꽃</button>
+      <button type="button" class="fh-chip" data-jump="120" title="3막 · 소원">3막 소원</button>
+      <button type="button" class="fh-chip" data-jump="185" title="4막 · 환호">4막 환호</button>
+      <button type="button" class="fh-chip" data-jump="255" title="5막 · 환호">5막 환호</button>
+      <button type="button" class="fh-chip" data-jump="290" title="6막 · 온기">6막 온기</button>
     </div>
     <span class="fh-time" id="fh-time">05:00</span>
     <button type="button" class="fh-stop" id="fh-stop">중지</button>
@@ -922,13 +964,13 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
     const n = wishList.length;
     if (n === 0) { finaleNextWishAt = 9999; return; }
     if (n <= 2) {
-      if (finaleWishCursor === 0) finaleNextWishAt = Math.max(elapsedNow + 4.0, 29.0 + Math.random() * 4.0);
-      else if (finaleWishCursor === 1) finaleNextWishAt = Math.max(elapsedNow + 18.0, 128.0 + Math.random() * 14.0);
-      else if (finaleWishCursor === 2) finaleNextWishAt = Math.max(elapsedNow + 22.0, 208.0 + Math.random() * 16.0);
+      if (finaleWishCursor === 0) finaleNextWishAt = Math.max(elapsedNow + 2.5, 120.0 + Math.random() * 4.0);
+      else if (finaleWishCursor === 1) finaleNextWishAt = Math.min(182.0, Math.max(elapsedNow + 14.0, 148.0 + Math.random() * 12.0));
+      else if (finaleWishCursor === 2) finaleNextWishAt = Math.min(182.0, Math.max(elapsedNow + 14.0, 170.0 + Math.random() * 8.0));
       else finaleNextWishAt = 9999;
     } else {
-      const gap = 15.0 + Math.random() * 9.0;
-      finaleNextWishAt = Math.max(29.0, elapsedNow + gap);
+      const gap = 10.0 + Math.random() * 6.0;
+      finaleNextWishAt = Math.min(182.0, Math.max(120.0, elapsedNow + gap));
     }
   }
   function syncFinaleTimerFromEpoch() {
@@ -980,7 +1022,7 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
     finaleStartEpoch = Date.now();
     finaleEndsEpoch = finaleStartEpoch + FINALE_DURATION * 1000;
     finaleTimer = FINALE_DURATION; lastSalvoBucket = -1;
-    finaleWishCursor = 0; finaleNextWishAt = wishList.length > 0 ? (28.0 + Math.random() * 4.0) : 9999;
+    finaleWishCursor = 0; finaleNextWishAt = wishList.length > 0 ? (120.0 + Math.random() * 4.0) : 9999;
     finaleWishEchoDone = false; finaleOpeningDone = false; finaleShowStep = -1;
     finaleQueue = []; finaleNextBurstAt = 3.2; finaleBloomFlash = 0; finaleRimAlpha = 0;
     bigSecEl.classList.remove('show');
@@ -991,18 +1033,18 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
     if (merryEl) { merryEl.classList.add('finale-logo'); merryEl.classList.remove('is-done'); merryEl.style.setProperty('--fp', '0%'); }
     lastHudSec = -1; lastHudPhase = ''; lastLogoPct = -1;
     if (finaleHudEl) wakeFinaleHud();
-    showToast(isAuto ? '🎄 메리 크리스마스! 응축된 별빛이 터지며 5분 불꽃놀이가 시작됩니다!' : '🎆 5분 크리스마스 그랜드 불꽃놀이 쇼가 시작됩니다!');
+    showToast(isAuto ? '🎄 메리 크리스마스! 별빛이 모이며 5분 피날레를 시작합니다.' : '🎆 5분 크리스마스 그랜드 피날레를 시작합니다.');
     window.dispatchEvent(new CustomEvent('christmas:finale-state', {
       detail: window.christmasWorld.getFinaleState()
     }));
   }
   const ACT_PALETTES = {
-    1: ['#f43f5e', '#3b82f6', '#fb923c', '#fde68a'],                         // 1막 개막: 루비 레드 · 로열 블루 · 오렌지 · 골드
-    2: ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7'],   // 2막 파동: 레인보우
-    3: ['#8b5cf6', '#c4b5fd', '#fde68a', '#fb7185'],                         // 3막 여운: 바이올렛 · 라벤더 · 샴페인 · 로즈
-    4: ['#10b981', '#22d3ee', '#e879f9', '#fb7185'],                         // 4막 환희: 에메랄드 · 아쿠아 · 마젠타 · 코랄
-    5: ['#f43f5e', '#fb923c', '#fde68a', '#10b981', '#22d3ee', '#a855f7', '#e879f9', '#3b82f6'], // 5막 대향연: 전 색상 + 색변화
-    6: ['#fde68a', '#fffbeb']                                                // 6막 여명: 웜 골드 · 아이보리
+    1: ['#f43f5e', '#3b82f6', '#fb923c', '#fde68a'],                         // 1막 점등: 루비 레드 · 로열 블루 · 오렌지 · 골드
+    2: ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7'],   // 2막 불꽃: 레인보우
+    3: ['#8b5cf6', '#c4b5fd', '#fde68a', '#fb7185'],                         // 3막 소원: 바이올렛 · 라벤더 · 샴페인 · 로즈
+    4: ['#10b981', '#22d3ee', '#e879f9', '#fb7185'],                         // 4막 환호: 에메랄드 · 아쿠아 · 마젠타 · 코랄
+    5: ['#f43f5e', '#fb923c', '#fde68a', '#10b981', '#22d3ee', '#a855f7', '#e879f9', '#3b82f6'], // 5막 환호: 전 색상 + 색변화
+    6: ['#fde68a', '#fffbeb']                                                // 6막 온기: 웜 골드 · 아이보리
   };
   let actRainIdx = 0;
   let guardShowT = -1, lastGuardActive = false;
@@ -1025,12 +1067,12 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
     return pal[Math.floor(Math.random() * pal.length)];
   }
   function getFinalePhaseInfo(elapsed) {
-    if (elapsed < 30.0) return { key: 'act1', label: '1막 · 개막', jump: 3 };
-    if (elapsed < 120.0) return { key: 'act2', label: '2막 · 파동', jump: 30 };
-    if (elapsed < 185.0) return { key: 'act3', label: '3막 · 여운', jump: 120 };
-    if (elapsed < 255.0) return { key: 'act4', label: '4막 · 환희', jump: 185 };
-    if (elapsed < 290.0) return { key: 'act5', label: '5막 · 대향연', jump: 255 };
-    return { key: 'act6', label: '6막 · 여명', jump: 290 };
+    if (elapsed < 30.0) return { key: 'act1', label: '1막 · 점등', jump: 3 };
+    if (elapsed < 120.0) return { key: 'act2', label: '2막 · 불꽃', jump: 30 };
+    if (elapsed < 185.0) return { key: 'act3', label: '3막 · 소원', jump: 120 };
+    if (elapsed < 255.0) return { key: 'act4', label: '4막 · 환호', jump: 185 };
+    if (elapsed < 290.0) return { key: 'act5', label: '5막 · 환호', jump: 255 };
+    return { key: 'act6', label: '6막 · 온기', jump: 290 };
   }
   function playPhaseTransitionCue(step) {
     if (step === 2) playFantasyBell([523.25, 659.25, 783.99], 0.08, 0.9, 0.075);
@@ -1071,8 +1113,8 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
     else if (clamped >= 120) { finaleShowStep = 3; playPhaseTransitionCue(3); }
     else if (clamped >= 30) { finaleShowStep = 2; playPhaseTransitionCue(2); }
     else { finaleShowStep = 0; finaleOpeningDone = false; finaleNextBurstAt = 3.2; }
-    if (wishList.length > 0 && clamped < 274) {
-      finaleNextWishAt = Math.max(clamped + 4.5, clamped < 28 ? 29.0 : clamped + 7.5);
+    if (wishList.length > 0 && clamped < 185) {
+      finaleNextWishAt = Math.max(clamped + 3.5, clamped < 120 ? 120.0 : clamped + 7.5);
     }
     lastHudSec = -1; lastHudPhase = '';
     document.body.classList.add('finale-active');
@@ -1084,7 +1126,7 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
     e.stopPropagation();
     const sec = Number(btn.getAttribute('data-jump') || 3);
     jumpFinaleTo(sec);
-    showToast(`⏩ '${btn.textContent}' 구간으로 이동했습니다.`);
+    showToast(`⏩ ${btn.textContent} 구간으로 이동했습니다.`);
   }));
   const pad2 = n => String(n).padStart(2, '0');
   let targetSnowAccum = 0.0, snowAccum = 0.0;
@@ -1099,6 +1141,7 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
     const diffMs = xmas - now;
     const secLeft = Math.ceil(diffMs / 1000);
     currentSecLeft = secLeft;
+    document.body.classList.toggle('countdown-active', secLeft <= 300 && secLeft > 0 && finaleTimer <= 0);
 
     if (secLeft <= 0 && secLeft >= -60 && lastTriggeredMidnightYear !== y && finaleTimer <= 0) {
       lastTriggeredMidnightYear = y;
@@ -1136,7 +1179,7 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
         if (isWhiteMode) setThemeMode(false);
         if (!crystalTimerEl.classList.contains('active')) {
           playFantasyBell([493.88, 659.25, 783.99, 987.77], 0.13, 1.3, 0.07);
-          showToast('✨ 자정까지 5분 남았습니다. 친구들이 광장으로 모입니다...');
+          showToast('✨ 자정까지 5분 남았습니다. 친구들이 광장에 모입니다.');
         }
         crystalTimerEl.classList.add('active');
         bigSecEl.classList.remove('show');
@@ -1175,7 +1218,7 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
     if (qaTapCount >= 3) {
       qaTapCount = 0;
       const opened = qaBarEl.classList.toggle('open');
-      showToast(opened ? '🕵️ 개발자 카운트다운 QA 패널이 열렸습니다.' : 'QA 패널을 닫았습니다.');
+      showToast(opened ? '🕵️ 카운트다운 QA 패널을 열었습니다.' : 'QA 패널을 닫았습니다.');
     }
   });
   qaBarEl.querySelectorAll('.qa-btn[data-sec]').forEach(btn => {
@@ -1188,7 +1231,7 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
         const xmas = now >= new Date(now.getFullYear(), 11, 26) ? new Date(now.getFullYear() + 1, 11, 25) : new Date(now.getFullYear(), 11, 25);
         virtualOffsetMs = (xmas.getTime() - s * 1000) - Date.now();
         lastTriggeredMidnightYear = -1; lastCdSec = -1; lastRenderedSec = -999;
-        showToast(`⏱️ 크리스마스 ${s}초 전 시점으로 이동했습니다.`);
+        showToast(`⏱️ 크리스마스 ${s}초 전으로 이동했습니다.`);
       }
       guardShowT = -1;
       updateClock();
@@ -1196,7 +1239,7 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
   });
   function resetQaAndFinale() {
     virtualOffsetMs = 0; lastTriggeredMidnightYear = -1; lastCdSec = -1; lastRenderedSec = -999;
-    finaleTimer = 0; finaleStartEpoch = 0; finaleEndsEpoch = 0; finaleShowStep = -1; finaleWaveCd = 0; finaleWishCursor = 0; finaleNextWishAt = 29.0;
+    finaleTimer = 0; finaleStartEpoch = 0; finaleEndsEpoch = 0; finaleShowStep = -1; finaleWaveCd = 0; finaleWishCursor = 0; finaleNextWishAt = 120.0;
     finaleQueue = []; finaleNextBurstAt = 3.2; finaleWishEchoDone = false; finaleOpeningDone = false;
     finaleBloomFlash = 0; finaleRimAlpha = 0; lastSalvoBucket = -1;
     fws.length = 0; rockets.length = 0; textFwPts.length = 0; smokePuffs.length = 0; ashPts.length = 0;
@@ -1377,10 +1420,10 @@ const themes = [
   let camViewIdx = 0, cam3DActive = false, treeCenterZ = 0;
   const cam3D = { x: 0, y: 0, z: -1000, lx: 0, ly: 0, lz: 0, yaw: 0, pitch: 0 };
   const viewModes = [
-    { val: '기본', msg: '🎥 기본 정면 시점으로 돌아왔습니다.' },
-    { val: '눈사람', msg: '⛄ 올라프 시점! 머리 위로 내리는 눈을 맞으며 트리를 올려다봅니다.' },
-    { val: '썰매', msg: '🛷 산타 썰매 뒷자리 시점! 금빛 가루와 눈 속에서 트리를 내려다봅니다.' },
-    { val: '기차', msg: '🚂 기차 승객 시점! 레일을 따라 트리 주위를 공전합니다.' }
+    { val: '기본', msg: '🎥 기본 정면 시점으로 전환했습니다.' },
+    { val: '눈사람', msg: '⛄ 올라프 시점으로 전환했습니다.' },
+    { val: '썰매', msg: '🛷 산타 썰매 시점으로 전환했습니다.' },
+    { val: '기차', msg: '🚂 기차 승객 시점으로 전환했습니다.' }
   ];
   const stageWingHits = [];
   function getStageSpread() {
@@ -1388,7 +1431,7 @@ const themes = [
     return W >= H ? 1.62 : 1.12;
   }
   let finaleBloomFlash = 0, finaleRimAlpha = 0, finaleRimCol = '#ffd700';
-  let finaleShowStep = -1, finaleWaveCd = 0, finaleWishCursor = 0, finaleNextWishAt = 14.0, lastSalvoBucket = -1;
+  let finaleShowStep = -1, finaleWaveCd = 0, finaleWishCursor = 0, finaleNextWishAt = 120.0, lastSalvoBucket = -1;
   const smokePuffs = [], ashPts = [];
   let cachedSkyGrad = null, cachedSkyKey = '';
   const ambBg = { r1: 15, g1: 28, b1: 51, r2: 5, g2: 9, b2: 20, wr1: 244, wg1: 247, wb1: 251, wr2: 219, wg2: 231, wb2: 243 };
@@ -1431,7 +1474,7 @@ const themes = [
   let korokPartyTimer = 0, hiddenAuroraUnlocked = false;
   if (window.innerWidth <= 1024) {
     document.body.classList.add('show-mobile-labels');
-    setTimeout(() => document.body.classList.remove('show-mobile-labels'), 3400);
+    setTimeout(() => document.body.classList.remove('show-mobile-labels'), 10000);
   }
 
   let goldenOrb = { active: false, timer: 6, angle: 0, sx: -999, sy: -999, glowBoost: 0 };
@@ -1459,14 +1502,14 @@ const themes = [
   }
 
   const gifts = [
-    { angle: 0.4, dist: 58, w: 30, h: 25, box: '#d92638', rib: '#ffd700', openT: 0, opened: false, sx: 0, sy: 0, sw: 0, sh: 0, kind: 0, msg: '⭐ 황금 별의 축복! 올겨울 가장 빛나는 순간이 찾아올 거예요!' },
-    { angle: 1.9, dist: 68, w: 34, h: 22, box: '#0284c7', rib: '#ffffff', openT: 0, opened: false, sx: 0, sy: 0, sw: 0, sh: 0, kind: 1, msg: '💖 따뜻한 사랑의 하트! 소중한 사람들과 행복한 연말 되세요!' },
-    { angle: 3.5, dist: 56, w: 28, h: 28, box: '#15803d', rib: '#ff2a55', openT: 0, opened: false, sx: 0, sy: 0, sw: 0, sh: 0, kind: 2, msg: '🍬 달콤한 지팡이 사탕! 기분 좋은 마법 같은 일만 가득하세요!' },
-    { angle: 5.0, dist: 64, w: 32, h: 23, box: '#f59e0b', rib: '#b91c1c', openT: 0, opened: false, sx: 0, sy: 0, sw: 0, sh: 0, kind: 3, msg: '🔮 신비로운 스노우볼! 마음속 소원이 곧 현실로 이루어집니다!' }
+    { angle: 0.4, dist: 58, w: 30, h: 25, box: '#d92638', rib: '#ffd700', openT: 0, opened: false, sx: 0, sy: 0, sw: 0, sh: 0, kind: 0, msg: '⭐ 황금 별의 축복을 받았습니다.' },
+    { angle: 1.9, dist: 68, w: 34, h: 22, box: '#0284c7', rib: '#ffffff', openT: 0, opened: false, sx: 0, sy: 0, sw: 0, sh: 0, kind: 1, msg: '💖 따뜻한 사랑의 선물을 찾았습니다.' },
+    { angle: 3.5, dist: 56, w: 28, h: 28, box: '#15803d', rib: '#ff2a55', openT: 0, opened: false, sx: 0, sy: 0, sw: 0, sh: 0, kind: 2, msg: '🍬 달콤한 지팡이 사탕을 찾았습니다.' },
+    { angle: 5.0, dist: 64, w: 32, h: 23, box: '#f59e0b', rib: '#b91c1c', openT: 0, opened: false, sx: 0, sy: 0, sw: 0, sh: 0, kind: 3, msg: '🔮 마법 스노우볼을 찾았습니다.' }
   ];
   const friends = [
-    { type: 'penguin', angle: 1.15, dist: 96, hopT: 0, sx: 0, sy: 0, sr: 0, msg: '🐧 빨간 목도리 펭귄이 반갑게 인사합니다!' },
-    { type: 'fawn', angle: 4.25, dist: 102, hopT: 0, sx: 0, sy: 0, sr: 0, msg: '🦌 꼬마 아기 사슴이 눈밭 위를 깡충 뛰어오릅니다!' }
+    { type: 'penguin', angle: 1.15, dist: 96, hopT: 0, sx: 0, sy: 0, sr: 0, msg: '🐧 펭귄이 반갑게 인사했습니다.' },
+    { type: 'fawn', angle: 4.25, dist: 102, hopT: 0, sx: 0, sy: 0, sr: 0, msg: '🦌 아기 사슴이 눈밭에서 뛰어오릅니다.' }
   ];
   const snowman = { angle: 2.75, dist: 94, grow: 0, waveT: 0, sx: -999, sy: -999, sr: 0 };
 function applyTreeShape(mode) {
@@ -1972,7 +2015,7 @@ function applyTreeShape(mode) {
     document.body.classList.toggle('show-mobile-labels');
     if (hintTimer) clearTimeout(hintTimer);
     if (document.body.classList.contains('show-mobile-labels')) {
-      hintTimer = setTimeout(() => document.body.classList.remove('show-mobile-labels'), 4000);
+      hintTimer = setTimeout(() => document.body.classList.remove('show-mobile-labels'), 8000);
     }
   });
 
@@ -1991,7 +2034,7 @@ function applyTreeShape(mode) {
     e.stopPropagation();
     if (autoDayNight) { autoDayNight = false; $('btn-auto').classList.remove('active'); setBtnVal('btn-auto', 'OFF'); }
     setThemeMode(!isWhiteMode);
-    showToast(isWhiteMode ? '❄️ 배경: 화이트 모드' : '🌙 배경: 겨울밤 모드');
+    showToast(isWhiteMode ? '❄️ 화이트 모드로 전환했습니다.' : '🌙 겨울밤 모드로 전환했습니다.');
   });
 
   $('btn-auto').addEventListener('click', e => {
@@ -1999,8 +2042,8 @@ function applyTreeShape(mode) {
     autoDayNight = !autoDayNight;
     $('btn-auto').classList.toggle('active', autoDayNight);
     setBtnVal('btn-auto', autoDayNight ? 'ON' : 'OFF');
-    if (autoDayNight) { updateClock(); showToast('🌓 자동 낮밤 전환: ON'); }
-    else showToast('🌓 자동 낮밤 전환: OFF');
+    if (autoDayNight) { updateClock(); showToast('🌓 자동 낮밤 전환을 켰습니다.'); }
+    else showToast('🌓 자동 낮밤 전환을 껐습니다.');
   });
   $('btn-auto').classList.add('active');
 
@@ -2021,11 +2064,11 @@ function applyTreeShape(mode) {
     if (snowAccum > 0.08) {
       targetSnowAccum = 0; velY = 2.6; windBoost = 0.8;
       playChime(1318.5, 0.35, 0.05);
-      showToast('❄️ 쌓인 눈을 털어냈습니다. 눈이 내리며 다시 서서히 쌓입니다.');
+      showToast('❄️ 쌓인 눈을 털어냈습니다. 눈이 다시 내리기 시작합니다.');
     } else {
       targetSnowAccum = 1.0; windBoost = 1.0;
       playChime(1318.5, 0.4, 0.06);
-      showToast('⛄ 함박눈이 펑펑 쏟아지며 눈사람이 만들어집니다!');
+      showToast('⛄ 함박눈이 내려 눈사람이 만들어집니다!');
     }
   });
 
@@ -2065,9 +2108,9 @@ function applyTreeShape(mode) {
     $('btn-deco').classList.toggle('active', isActive);
     canvas.classList.toggle('decorate-cursor', isActive);
     setBtnVal('btn-deco', mode.val);
-    if (isActive) showToast(`🎄 트리 나뭇잎을 누르면 [${mode.val}]이 달립니다! (기존 장식은 드래그 이동 · 길게 눌러 삭제)`);
-    else if (hideOrnaments) showToast('🙈 트리 장식 기능을 껐습니다.');
-    else showToast('✨ 장식 표시 ON (기존 장식은 드래그로 이동 · 길게 눌러 삭제)');
+    if (isActive)     showToast(`🎄 트리 나뭇잎을 누르면 ${mode.val} 장식이 달립니다.`);
+    else if (hideOrnaments) showToast('🙈 트리 장식을 숨겼습니다.');
+    else showToast('✨ 트리 장식을 표시합니다. 드래그로 이동하거나 길게 눌러 삭제할 수 있습니다.');
   });
   $('btn-globe').addEventListener('click', e => {
     e.stopPropagation();
@@ -2081,7 +2124,7 @@ function applyTreeShape(mode) {
         DeviceMotionEvent.requestPermission().catch(() => {});
       }
       triggerSnowGlobeShake(0.9);
-      showToast('🔮 크리스탈 스노우볼 모드! 화면을 좌우로 흔들어 보세요.');
+      showToast('🔮 크리스탈 스노우볼 모드입니다. 화면을 좌우로 흔들어 보세요.');
     } else qaBarEl.classList.remove('open');
   });
 
@@ -2091,7 +2134,7 @@ function applyTreeShape(mode) {
     $('vol-music').value = 55; $('vol-fire').value = 45; $('vol-wind').value = 25; $('vol-train').value = 35;
     musicVol = 0.55; fireVol = 0.45; windVol = 0.25; trainVol = 0.35;
     updateAsmrVolumes();
-    showToast('🔥 오르골·장작불·바람·기차 사운드가 켜졌습니다!');
+    showToast('🔥 오르골과 자연 소리가 켜졌습니다.');
   });
   $('asmr-mute-all').addEventListener('click', () => {
     $('vol-music').value = 0; $('vol-fire').value = 0; $('vol-wind').value = 0; $('vol-train').value = 0;
@@ -2106,7 +2149,7 @@ function applyTreeShape(mode) {
       $('bgm-track-bar').querySelectorAll('.bgm-pill').forEach(b => b.classList.toggle('active', b === btn));
       if (musicVol <= 0) { $('vol-music').value = 55; musicVol = 0.55; }
       updateAsmrVolumes();
-      showToast(`🎵 [${btn.textContent}] 연주를 시작합니다.`);
+      showToast(`🎵 ${btn.textContent} 연주를 시작합니다.`);
     });
   });
   $('btn-sfx-toggle').addEventListener('click', () => {
@@ -2165,9 +2208,9 @@ function applyTreeShape(mode) {
     try { history.replaceState(null, '', hashStr || window.location.pathname + window.location.search); } catch (_) {}
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(window.location.href)
-        .then(() => showToast(`🔗 압축된 마법 서신 링크가 복사되었습니다! (${wishList.length}개)`))
-        .catch(() => showToast('상단 주소창의 URL을 복사해 공유해 보세요!'));
-    } else showToast('상단 주소창의 URL을 복사해 공유해 보세요!');
+        .then(() => showToast(`🔗 마법 서신 링크를 복사했습니다. (${wishList.length}개)`))
+        .catch(() => showToast('상단 주소창의 URL을 복사해 공유해 주세요.'));
+    } else showToast('상단 주소창의 URL을 복사해 공유해 주세요.');
   });
 
    const sealMeta = Object.freeze({
@@ -2219,7 +2262,7 @@ function applyTreeShape(mode) {
         }
       });
       updateWishBtnBadge();
-      if (isSharedLink) showToast(`💌 수호 전령들이 마법 서신 ${wishList.length}개를 전달합니다!`);
+      if (isSharedLink)       showToast(`💌 수호 전령이 마법 서신 ${wishList.length}개를 전달합니다.`);
     }
   })();
    const wishModal = $('wish-modal'), wishInput = $('wish-input'), sealDescEl = $('seal-desc');
@@ -2253,11 +2296,11 @@ function applyTreeShape(mode) {
       setBtnVal('btn-tree', shapes[shapeIdx]);
       addFirework(W * 0.5, H * 0.4);
       playFantasyBell([523.25, 659.25, 783.99, 1046.5], 0.08, 1.5, 0.095);
-      showToast('🪄 비밀 주문 [RTP] 발동! 7가지 전설의 비밀 트리가 해금되었습니다!');
+      showToast('🪄 비밀 주문이 발동되었습니다. 7개의 비밀 트리를 해금했습니다.');
 	saveWishesLocal();
       return;
     }
-    if (wishList.length >= MAX_WISHES) { showToast(`✨ 마법 서신 띠는 최대 ${MAX_WISHES}개까지 두를 수 있습니다!`); return; }
+    if (wishList.length >= MAX_WISHES) { showToast(`✨ 마법 서신은 최대 ${MAX_WISHES}개까지 등록할 수 있습니다.`); return; }
     const idx = wishList.length;
     const wishObj = { text, sealCol: selectedSealCol, yOffset: -115 + ((idx * 38) % 230), phase: idx * 1.4, hitBox: null, currentAng: 0, delivering: true };
     wishList.push(wishObj);
@@ -2267,10 +2310,18 @@ function applyTreeShape(mode) {
     playChime(659.25, 0.55, 0.1);
     const meta = sealMeta[selectedSealCol] || sealMeta['#AE0001'];
     if (finaleTimer > 0) {
-      spawnTextFirework(text, selectedSealCol);
-      showToast(`🎆 '${text}' 소원이 밤하늘 불꽃 글씨로 피어오릅니다!`);
+      const elapsed = FINALE_DURATION - finaleTimer;
+      if (elapsed >= 120.0 && elapsed < 185.0) {
+        spawnTextFirework(text, selectedSealCol);
+        showToast(`🎆 '${text}' 소원을 3막 불꽃 글씨로 표현합니다.`);
+      } else if (elapsed < 120.0) {
+        finaleNextWishAt = Math.min(182.0, Math.max(120.0, 120.0 + Math.random() * 4.0));
+        showToast(`💌 '${text}' 소원을 저장했습니다. 3막에 불꽃 글씨로 표시됩니다.`);
+      } else {
+        showToast(`💌 '${text}' 소원을 저장했습니다. 다음 피날레의 3막에 표시됩니다.`);
+      }
     } else {
-      showToast(`📜 ${meta.name}가 소환되어 마법 서신 띠를 두릅니다!`);
+      showToast(`📜 ${meta.name}을 소환해 마법 서신을 띄웠습니다.`);
     }
   }
 
@@ -2285,7 +2336,7 @@ function applyTreeShape(mode) {
   $('wish-clear').addEventListener('click', () => {
     wishList.length = 0; updateWishBtnBadge();
 	saveWishesLocal();
-    closeWishModalWithEffect(false); showToast('트리의 마법 서신을 모두 거두었습니다.');
+    closeWishModalWithEffect(false); showToast('트리의 마법 서신을 모두 삭제했습니다.');
   });
   $('wish-close').addEventListener('click', () => closeWishModalWithEffect(false));
 
@@ -2317,7 +2368,7 @@ function applyTreeShape(mode) {
             updateWishBtnBadge();
 		saveWishesLocal();
             playChime(440, 0.35, 0.08);
-            showToast(`🗑️ '${hitW.text}' 마법 서신 띠를 거두었습니다.`);
+            showToast(`🗑️ '${hitW.text}' 마법 서신을 삭제했습니다.`);
           }
           draggedWish = null;
         }
@@ -2335,7 +2386,7 @@ function applyTreeShape(mode) {
               if (idx !== -1) {
                 userOrnaments.splice(idx, 1);
                 playChime(440, 0.3, 0.07);
-                showToast('🗑️ 선택한 트리 장식을 떼어냈습니다.');
+                showToast('🗑️ 선택한 트리 장식을 삭제했습니다.');
               }
               draggedOrnament = null;
             }
@@ -2410,7 +2461,7 @@ function applyTreeShape(mode) {
     if (draggedWish) {
       if (!isClick) {
         playChime(1046.5, 0.3, 0.06);
-        showToast('✨ 마법 서신 띠의 위치를 정돈했습니다!');
+        showToast('✨ 마법 서신의 위치를 정돈했습니다.');
       } else {
         if (!draggedWish.delivering) {
           draggedWish.delivering = true;
@@ -2418,7 +2469,7 @@ function applyTreeShape(mode) {
         }
         playFantasyBell([659.25, 987.77], 0.08, 0.9, 0.075);
         const meta = sealMeta[normSealCol(draggedWish.sealCol)] || sealMeta['#AE0001'];
-        showToast(`✨ ${meta.name}가 다시 날아올라 '${draggedWish.text}' 서신을 수호합니다!`);
+        showToast(`✨ ${meta.name}이 '${draggedWish.text}' 서신을 다시 수호합니다.`);
 	}
       draggedWish = null; isDraggingCanvas = false; return;
     }
@@ -2450,7 +2501,7 @@ function applyTreeShape(mode) {
             themes.push({ colors: ['#34d399', '#a7f3d0', '#38bdf8', '#fde047', '#ffffff'], glow: 'rgba(52,211,153,0.24)', wGlow: 'rgba(16,185,129,0.18)' });
           }
           themeIdx = themes.length - 1;
-          showToast('🎁 산타의 낙하산 선물을 공중에서 낚아챘습니다! [히든 오로라 빛] 해금!');
+          showToast('🎁 산타의 선물을 잡아 [히든 오로라 빛]을 해금했습니다.');
           isDraggingCanvas = false; return;
         }
 
@@ -2466,9 +2517,9 @@ function applyTreeShape(mode) {
               foundSprites.clear();
               korokPartyTimer = 6.0;
               goldenOrb.glowBoost = 6.0;
-              showToast('🌱 야하! 숲의 눈 정령 4마리를 모두 찾아 황금 별빛 축복을 받았습니다!');
+              showToast('🌱 숲의 눈 정령 4마리를 모두 찾아 황금 별빛을 받았습니다.');
             } else {
-              showToast(`❄️ 눈 정령을 찾았습니다! (${foundSprites.size}/4마리 발견)`);
+              showToast(`❄️ 눈 정령을 찾았습니다. (${foundSprites.size}/4)`);
             }
             isDraggingCanvas = false; return;
           }
@@ -2484,48 +2535,48 @@ function applyTreeShape(mode) {
             if (hitSecret.isOwl) {
               hedwigFlutterT = 1.0;
               playFantasyBell([659.25, 880, 1046.5, 1318.5], 0.07, 1.2, 0.085);
-              showToast('🦉 흰 올빼미 헤드위그가 호그와트 트리의 축복을 전합니다!');
+              showToast('🦉 헤드위그가 호그와트 트리의 축복을 전합니다.');
             } else if (typeof hitSecret.houseIdx === 'number') {
               hogwartsActiveHouse = hitSecret.houseIdx;
               hogwartsTourT = 1.0;
               playFantasyBell([523.25, 659.25, 783.99, 1046.5], 0.07, 1.2, 0.085);
-              showToast(`🏰 [${hitSecret.houseName}] 기숙사 배너와 수호 전령이 화답합니다!`);
+              showToast(`🏰 ${hitSecret.houseName} 기숙사와 수호 전령이 화답합니다.`);
             } else {
               hogwartsActiveHouse = -1;
               hogwartsTourT = 1.0;
               playFantasyBell([493.88, 659.25, 987.77, 1318.5], 0.08, 1.3, 0.085);
-              showToast('🏰 호그와트 대연회장의 4대 기숙사와 황금 촛불이 찬란하게 빛납니다!');
+              showToast('🏰 호그와트 4개 기숙사가 황금 촛불로 빛납니다.');
             }
           } else if (m === 5) {
             playUkuleleChord();
             for (let k = 0; k < 5; k++) musicNotesFx.push({ x: hitSecret.x + (Math.random() - 0.5) * 26, y: hitSecret.y - 8, vx: (Math.random() - 0.5) * 34, vy: -50 - Math.random() * 26, al: 1.0, sym: k % 2 === 0 ? '♪' : '♫', col: '#FEF4AF' });
-            showToast('🎸 코아 원목 우쿨렐레의 따뜻한 달빛 선율이 울려 퍼집니다!');
+            showToast('🎸 우쿨렐레의 달빛 선율이 울려 퍼집니다.');
           } else if (m === 6) {
             bellWave = 1.0; playEmileBell(true);
             frostMandala.push({ x: hitSecret.x, y: hitSecret.y + 85, r: 10, maxR: 115, al: 1.0 });
-            showToast('🗿 화이트 모아이 수호석의 고대 공명이 대지를 울립니다!');
+            showToast('🗿 모아이 수호석의 고대 공명이 울립니다.');
           } else if (m === 7) {
             patronusT = 1.0; goldenOrb.glowBoost = 3.2;
             playFantasyBell([523.25, 659.25, 783.99, 987.77, 1174.66], 0.07, 1.4, 0.085);
-            showToast('🦌 익스펙토 패트로눔! 순백의 순록이 찬란한 빛의 물결을 피워 올립니다!');
+            showToast('🦌 순백의 순록이 빛의 물결을 피웁니다.');
           } else if (m === 8) {
             knightBurstT = 1.0;
             playFantasyBell([523.25, 659.25, 783.99, 1046.5], 0.06, 1.2, 0.09);
-            showToast('⚽ 전설의 No.7 황금 별똥별이 밤하늘을 수놓습니다!');
+            showToast('⚽ No.7 황금 별똥별이 밤하늘을 수놓습니다.');
           } else if (m === 9) {
             bellWave = 1.0; emileSnowGoldT = 3.5; playEmileBell(false);
-            showToast('🔔 성덕대왕신종(에밀레종)의 천년 맥놀이가 눈송이를 금빛으로 물들입니다!');
+            showToast('🔔 에밀레종의 맥놀이가 눈송이를 금빛으로 물들입니다.');
           } else if (m === 10) {
             if (typeof hitSecret.appleIdx === 'number') harvestedApples.add(hitSecret.appleIdx);
             const cnt = harvestedApples.size;
             if (cnt >= 12) {
               harvestedApples.clear(); goldenOrb.glowBoost = 6.0;
               playFantasyBell([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.07, 1.6, 0.1);
-              showToast('🍎 황금 사과 12개를 모두 수확해 생명의 정원이 만개합니다!');
+              showToast('🍎 황금 사과 12개를 수확해 정원이 만개했습니다.');
             } else {
               goldenOrb.glowBoost = 2.5;
               playFantasyBell([659.25, 830.61, 987.77], 0.08, 1.1, 0.085);
-              showToast(`🍎 헤스페리데스의 황금 사과를 수확했습니다! (${cnt}/12개)`);
+              showToast(`🍎 황금 사과를 수확했습니다. (${cnt}/12)`);
             }
           }
           isDraggingCanvas = false; return;
@@ -2538,19 +2589,19 @@ function applyTreeShape(mode) {
             if (userOrnaments.length >= 80) userOrnaments.shift();
             userOrnaments.push({ anchor: bestPt, kind: activeDeco.kind, col: activeDeco.col, scalePop: 0.15, phase: Math.random() * 6 });
             addFirework(x, y); playChime(783.99, 0.35, 0.08);
-          } else showToast('🎄 트리 나뭇잎 위를 터치해 주세요!');
+          } else showToast('🎄 트리 나뭇잎을 터치해 장식을 달아 주세요.');
 
         } else if (sleighHit.r > 0 && Math.hypot(x - sleighHit.x, y - sleighHit.y) <= sleighHit.r) {
           parachutes.push({ x: sleighHit.x, y: sleighHit.y + 12, vy: 55, phase: 0 });
-          playChime(880, 0.4, 0.08); showToast('🎅 산타 썰매에서 낙하산 선물이 내려옵니다!');
+          playChime(880, 0.4, 0.08); showToast('🎅 산타 썰매에서 낙하산 선물이 내려옵니다.');
         } else if (shapeIdx !== 3 && trainHit.r > 0 && Math.hypot(x - trainHit.x, y - trainHit.y) <= trainHit.r) {
           trainBoost = 2.6; addFirework(trainHit.x, trainHit.y - 12); playTrainWhistle();
-          showToast('🚂 뿌우우—! 크리스마스 특급 열차가 기적을 울립니다!');
+          showToast('🚂 크리스마스 특급 열차가 기적을 울립니다.');
         } else if (shapeIdx !== 3 && snowman.grow > 0.7 && snowman.sr > 0 && Math.hypot(x - snowman.sx, y - snowman.sy) <= snowman.sr) {
           snowman.waveT = 1.0;
           popups.push({ x: snowman.sx, y: snowman.sy - 24, vy: -42, al: 1.1, kind: 0 });
           playChime(987.77, 0.35, 0.08);
-          showToast('⛄ 100% 함박눈으로 탄생한 눈사람이 나뭇가지 팔을 흔듭니다!');
+          showToast('⛄ 눈사람이 나뭇가지 팔을 흔듭니다.');
         } else if (shapeIdx !== 3 && friends.some(fr => {
           if (fr.sr > 0 && Math.hypot(x - fr.sx, y - fr.sy) <= fr.sr) {
             fr.hopT = 1.0; popups.push({ x: fr.sx, y: fr.sy - 16, vy: -40, al: 1.1, kind: 1 });
@@ -2562,7 +2613,7 @@ function applyTreeShape(mode) {
         } else if (stageWingHits.some(sw => Math.hypot(x - sw.x, y - sw.y) < sw.r)) {
           playPentaChime(0.05);
           for (let k = 0; k < 14; k++) cursorDust.push({ x, y, vx: (Math.random() - 0.5) * 140, vy: (Math.random() - 0.5) * 140, al: 1, sz: 4, col: '#fde68a' });
-          showToast('🏮 광장의 빈티지 가로등이 따뜻하게 반짝입니다!');
+          showToast('🏮 가로등이 따뜻한 빛을 밝힙니다.');
         } else if (shapeIdx !== 3 && gifts.some(g => {
           if (x >= g.sx - 8 && x <= g.sx + g.sw + 8 && y >= g.sy - 8 && y <= g.sy + g.sh + 8) {
             g.openT = 1.0; g.opened = true; addFirework(g.sx + g.sw * 0.5, g.sy);
@@ -2577,7 +2628,7 @@ function applyTreeShape(mode) {
           const dropY = Math.min(H * 0.36, Math.max(H * 0.12, y * 0.42));
           parachutes.push({ x: dropX, y: dropY, vy: 56, phase: Math.random() * 6.28 });
           playChime(880, 0.38, 0.08);
-          showToast('🎅 산타 썰매에서 낙하산 선물이 내려옵니다!');
+          showToast('🎅 산타 썰매에서 낙하산 선물이 내려옵니다.');
         } else {
           const hitTree = pts.some(pt => pt.sc > 0 && pt.pz <= treeCenterZ + 35 && Math.hypot(pt.px - x, pt.py - y) < 28);
           if (hitTree) triggerMorph(x, y);
@@ -2585,7 +2636,7 @@ function applyTreeShape(mode) {
             olafHopVel = 115;
             for (let k = 0; k < 16; k++) cursorDust.push({ x, y, vx: (Math.random() - 0.5) * 160, vy: -40 - Math.random() * 110, al: 1, sz: 4.5, col: '#e0f2fe' });
             playChime(1046.5, 0.35, 0.07);
-            showToast('⛄ 올라프가 신나서 폴짝 뜁니다!');
+            showToast('⛄ 올라프가 깡충 뛰었습니다.');
           } else {
             if (finaleTimer > 0 && y < H * 0.65) {
               const types = ['peony', 'chrys', 'ring', 'crossette'];
@@ -3503,113 +3554,163 @@ function applyTreeShape(mode) {
   }
 
   function drawWishRibbonsAndAscension(cosR, sinR, t) {
-    // 2분 전 ~ 자정 직전: 소원 리본은 그대로 유지하고 4대 수호 전령이 상공을 천천히 호위
-    const guardActive = (currentSecLeft <= 120 && currentSecLeft > 0 && finaleTimer <= 0);
-    if (guardActive) {
-      if (!lastGuardActive || guardShowT < 0) guardShowT = 0;
-      lastGuardActive = true;
-      guardShowT += 0.016; // 프레임 안정 증가 (진입~안착 연출)
-      const isPort = W < H;
-      const gSc = isPort ? 0.78 : 0.94;
-      const groundY = H * (isPort ? 0.77 : 0.79);
-      const easeOut = p => 1 - Math.pow(1 - Math.max(0, Math.min(1, p)), 3);
-      const easeIO = p => { const c = Math.max(0, Math.min(1, p)); return c * c * (3 - 2 * c); };
+    const countdownActive = (currentSecLeft <= 300 && currentSecLeft > 0 && finaleTimer <= 0);
+    if (!countdownActive) return;
 
-      // 트리의 실제 3D 투영 착지(거치) 좌표 계산
-      const pLion = projRaw(-maxR * 0.56, treeH * 0.28, 36, cosR, sinR);
-      const pSnake = projRaw(-maxR * 0.34, -treeH * 0.08, 42, cosR, sinR);
-      const pEagle = projRaw(maxR * 0.26, -treeH * 0.34, 24, cosR, sinR);
-      const pBadger = projRaw(maxR * 0.54, treeH * 0.32, 34, cosR, sinR);
+    const easeIO = p => { p = Math.max(0, Math.min(1, p)); return p * p * (3 - 2 * p); };
+    const isPort = W < H;
+    const gSc = isPort ? 0.42 : 0.50;
+    const groundY = H * (isPort ? 0.77 : 0.79);
+    const railR = 132 * getStageSpread();
+    const starTarget = projRaw(0, shapeIdx === 3 ? -treeH / 2 - 42 : (shapeIdx === 1 ? -treeH * 0.67 - 18 : (shapeIdx === 0 ? -treeH * 0.45 - 38 : -treeH / 2 - 18)), 0, cosR, sinR);
 
-      // 1) 사자(그리핀도르): 왼쪽 눈밭을 걸어와 트리 발치에서 사선 포물선으로 힘차게 도약 안착
-      {
-        const p = Math.min(1, Math.max(0, (guardShowT - 0.2) / 7.2));
-        const perched = p >= 1;
-        const launchX = pLion.x - (isPort ? 85 : 145);
-        let lx = pLion.x, ly = pLion.y, ltilt = 0;
-        if (!perched) {
-          if (p < 0.62) {
-            const u = easeIO(p / 0.62);
-            lx = -W * 0.12 + (launchX + W * 0.12) * u;
-            ly = groundY;
-          } else {
-            const u = easeIO((p - 0.62) / 0.38);
-            const arcH = Math.max(52, Math.abs(groundY - pLion.y) * 0.45);
-            lx = launchX + (pLion.x - launchX) * u;
-            ly = groundY + (pLion.y - groundY) * u - Math.sin(u * Math.PI) * arcH;
-            ltilt = -Math.sin(u * Math.PI) * 0.36;
-          }
-        }
-        drawMagicalCreature(lx, ly, gSc * (perched ? Math.max(0.75, pLion.sc * 0.92) : 1.0), 1, t, '#AE0001', { perched, tilt: ltilt });
+    // 300~181초: 봉인 실링은 기존 마법 서신 결속과 함께 트리 주변에서 맥박
+    if (currentSecLeft > 180) {
+      const sealP = easeIO((300 - currentSecLeft) / 120);
+      const sealDefs = [
+        { col: '#AE0001', ang: 0.10, y: -treeH * 0.20 },
+        { col: '#EEBA35', ang: 1.67, y:  treeH * 0.12 },
+        { col: '#2A623D', ang: 3.24, y:  treeH * 0.02 },
+        { col: '#223164', ang: 4.81, y: -treeH * 0.34 }
+      ];
+      sealDefs.forEach((d, idx) => {
+        const ang = d.ang - t * 0.08;
+        const p = projRaw(Math.cos(ang) * maxR * 0.78, d.y, Math.sin(ang) * maxR * 0.78, cosR, sinR);
+        const pulse = 1 + Math.sin(t * 1.8 + idx) * 0.10;
+        ctx.save();
+        ctx.globalAlpha = 0.40 + sealP * 0.42;
+        ctx.drawImage(getGlowSprite(d.col), p.x - 18 * pulse, p.y - 18 * pulse, 36 * pulse, 36 * pulse);
+        ctx.fillStyle = d.col;
+        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(5, 8 * p.sc), 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+      wishList.forEach(w => { w.hitBox = null; });
+      return;
+    }
+
+    // 180~121초: 봉인에서 깨어나는 전령의 자유 놀이
+    if (currentSecLeft <= 180 && currentSecLeft > 120) {
+      const wakeP = easeIO((180 - currentSecLeft) / 60);
+
+      // 사자: 기차를 쫓아 눈밭을 뛰어다님
+      const lionTrain = projRaw(Math.cos(trainAngle) * railR, treeH / 2 + 40, Math.sin(trainAngle) * railR, cosR, sinR);
+      const lionChase = Math.sin(t * 1.35);
+      const lionX = lionTrain.x + lionChase * (isPort ? 34 : 52);
+      const lionY = lionTrain.y - 24 - Math.abs(lionChase) * 18;
+      drawMagicalCreature(lionX, lionY, gSc * (0.80 + wakeP * 0.20), lionChase >= 0 ? 1 : -1, t, '#AE0001', { perched: false, tilt: -Math.abs(lionChase) * 0.10 });
+
+      // 오소리: 오른쪽 선물 옆 눈밭을 파고 선물을 발견
+      const giftRef = landedGifts.length > 0 ? landedGifts[landedGifts.length - 1] : null;
+      const badgerBase = giftRef ? projRaw(giftRef.x - 22, H * 0.79, 0, cosR, sinR) : projRaw(maxR * 0.54, treeH * 0.32, 34, cosR, sinR);
+      const digCycle = (Math.sin(t * 1.55) + 1) * 0.5;
+      const badgerX = badgerBase.x + (digCycle - 0.5) * 18;
+      const badgerY = badgerBase.y + (digCycle > 0.82 ? 7 : 0);
+      drawMagicalCreature(badgerX, badgerY, gSc * 0.92, -1, t + 1.4, '#EEBA35', { perched: false });
+      if (digCycle > 0.82 && cursorDust.length < 180) {
+        cursorDust.push({ x: badgerX - 8, y: badgerY + 8, vx: -8, vy: -12, al: 0.72, sz: 3.0, col: '#e2e8f0' });
       }
-      // 2) 오소리(후플푸프): 오른쪽 눈밭을 걸어와 완만한 사선 곡선으로 트리에 등반 안착
-      {
-        const p = Math.min(1, Math.max(0, (guardShowT - 1.0) / 7.8));
-        const perched = p >= 1;
-        const launchX = pBadger.x + (isPort ? 75 : 120);
-        let bx = pBadger.x, by = pBadger.y, btilt = 0;
-        if (!perched) {
-          if (p < 0.65) {
-            const u = easeIO(p / 0.65);
-            bx = W * 1.12 + (launchX - W * 1.12) * u;
-            by = groundY + 4;
-          } else {
-            const u = easeIO((p - 0.65) / 0.35);
-            bx = launchX + (pBadger.x - launchX) * u + Math.sin(u * Math.PI) * 20;
-            by = groundY + 4 + (pBadger.y - (groundY + 4)) * u;
-            btilt = -0.26 * Math.sin(u * Math.PI);
-          }
-        }
-        drawMagicalCreature(bx, by, gSc * (perched ? Math.max(0.72, pBadger.sc * 0.88) : 0.94), -1, t + 1.4, '#EEBA35', { perched, tilt: btilt });
+
+      // 뱀: 기차 객차를 타고 기차와 함께 이동
+      const snakeTrainAng = trainAngle - 0.45;
+      const snakeTrain = projRaw(Math.cos(snakeTrainAng) * railR, treeH / 2 + 36, Math.sin(snakeTrainAng) * railR, cosR, sinR);
+      const snakeDir = projRaw(Math.cos(snakeTrainAng + 0.05) * railR, treeH / 2 + 36, Math.sin(snakeTrainAng + 0.05) * railR, cosR, sinR).x >= snakeTrain.x ? 1 : -1;
+      drawMagicalCreature(snakeTrain.x + Math.sin(t * 2) * 4, snakeTrain.y - 22, gSc * 0.88, snakeDir, t + 2.6, '#2A623D', { perched: false, crawling: false, tilt: Math.sin(t * 2) * 0.08 });
+
+      // 독수리: 트리 상단 별 주변을 넓게 활공
+      const eagleAng = -t * 0.55 + 1.2;
+      const eagleR = isPort ? 82 : 118;
+      const eagleX = starTarget.x + Math.cos(eagleAng) * eagleR;
+      const eagleY = starTarget.y - 24 + Math.sin(eagleAng) * 46;
+      const eagleDir = Math.cos(eagleAng + 0.02) >= 0 ? 1 : -1;
+      drawMagicalCreature(eagleX, eagleY, gSc * 0.94, eagleDir, t + 0.8, '#223164', { perched: false, flaring: true });
+      wishList.forEach(w => { w.hitBox = null; });
+      return;
+    }
+
+    // 120~11초: 기차·트리·선물과 직접 연결된 공전 단계
+    if (currentSecLeft <= 120 && currentSecLeft > 10) {
+      const orbitP = easeIO((120 - currentSecLeft) / 110);
+      const shrinkP = easeIO((30 - currentSecLeft) / 20);
+      const orbitAngle = t * (0.18 + orbitP * 0.12);
+      const orbitR = maxR * (0.56 - shrinkP * 0.26);
+
+      // 사자와 기차는 같은 속도로 눈밭을 돕니다
+      const lionTrain = projRaw(Math.cos(trainAngle) * railR, treeH / 2 + 40, Math.sin(trainAngle) * railR, cosR, sinR);
+      const lionChase = Math.sin(t * 1.15);
+      drawMagicalCreature(lionTrain.x + lionChase * 42, lionTrain.y - 20 - Math.abs(lionChase) * 14, gSc * 0.90, lionChase >= 0 ? 1 : -1, t, '#AE0001', { perched: false, tilt: -Math.abs(lionChase) * 0.08 });
+
+      // 오소리는 트리 앞 선물 위치를 중심으로 파기
+      const badgerAngle = -0.55 + orbitAngle;
+      const badger = projRaw(Math.cos(badgerAngle) * orbitR, treeH * 0.18, Math.sin(badgerAngle) * orbitR, cosR, sinR);
+      const digging = (Math.sin(t * 1.8) + 1) * 0.5;
+      drawMagicalCreature(badger.x, badger.y + (digging > 0.78 ? 6 : 0), gSc * 0.88, -1, t + 1.4, '#EEBA35', { perched: false });
+
+      // 뱀은 기차의 맨 뒤 객차를 감아 탑니다
+      const snakeTrainAng = trainAngle - 0.45;
+      const snakeTrain = projRaw(Math.cos(snakeTrainAng) * railR, treeH / 2 + 36, Math.sin(snakeTrainAng) * railR, cosR, sinR);
+      drawMagicalCreature(snakeTrain.x + Math.sin(t * 1.8) * 5, snakeTrain.y - 20, gSc * 0.86, 1, t + 2.6, '#2A623D', { perched: false, crawling: false, tilt: Math.sin(t * 1.8) * 0.07 });
+
+      // 독수리는 별 주변을 활공하다 30초 전부터 별을 향해 내려갑니다
+      const eagleAng = -t * 0.58;
+      const eagleR = isPort ? 74 : 108;
+      let eagleX = starTarget.x + Math.cos(eagleAng) * eagleR;
+      let eagleY = starTarget.y - 28 + Math.sin(eagleAng) * 38;
+      if (shrinkP > 0.35) {
+        eagleX += (starTarget.x - eagleX) * shrinkP;
+        eagleY += (starTarget.y - eagleY) * shrinkP;
       }
-      // 3) 뱀(슬리데린): 오른쪽 하단 눈밭을 기어온 뒤 트리 둘레를 넓게 감아오르며 안착
-      {
-        const p = Math.min(1, Math.max(0, (guardShowT - 1.8) / 8.5));
-        const perched = p >= 1;
-        let sx = pSnake.x, sy = pSnake.y, sdir = -1, stilt = 0, sCrawl = false;
-        if (!perched) {
-          if (p < 0.48) {
-            const u = easeIO(p / 0.48);
-            const baseX = W * 0.5 + (pSnake.x - W * 0.5) * 0.35;
-            sx = W * 1.10 + (baseX - W * 1.10) * u;
-            sy = groundY + Math.sin(u * Math.PI * 5) * 4;
-            sdir = -1; sCrawl = true;
-          } else {
-            const u = easeIO((p - 0.48) / 0.52);
-            const startX = W * 0.5 + (pSnake.x - W * 0.5) * 0.35;
-            const amp = (isPort ? 44 : 68) * (1 - u * 0.45);
-            sx = startX + (pSnake.x - startX) * u + Math.sin(u * Math.PI * 2.5) * amp;
-            sy = groundY + (pSnake.y - groundY) * u;
-            sdir = Math.cos(u * Math.PI * 2.5) >= 0 ? 1 : -1;
-            stilt = -0.35;
-          }
-        }
-        drawMagicalCreature(sx, sy, gSc * (perched ? Math.max(0.72, pSnake.sc * 0.9) : 0.92), sdir, t + 2.6, '#2A623D', { perched, crawling: sCrawl, tilt: stilt });
-      }
-      // 4) 독수리(래번클로): 화면 왼쪽 상공 밖에서 길게 활공하며 날아와 상단 가지에 부드럽게 착지
-      {
-        const p = Math.min(1, Math.max(0, (guardShowT - 0.4) / 9.2));
-        const perched = p >= 1;
-        const flaring = !perched && p > 0.80;
-        let ex = pEagle.x, ey = pEagle.y, edir = 1;
-        if (!perched) {
-          const e = easeIO(p);
-          const x0 = -W * 0.14, y0 = H * (isPort ? 0.14 : 0.16);
-          const cx1 = W * 0.62, cy1 = H * 0.08;
-          const cx2 = W * 0.82, cy2 = H * 0.24;
-          const inv = 1 - e;
-          ex = inv*inv*inv*x0 + 3*inv*inv*e*cx1 + 3*inv*e*e*cx2 + e*e*e*pEagle.x;
-          ey = inv*inv*inv*y0 + 3*inv*inv*e*cy1 + 3*inv*e*e*cy2 + e*e*e*pEagle.y;
-          const eN = easeIO(Math.min(1, p + 0.02));
-          const invN = 1 - eN;
-          const exN = invN*invN*invN*x0 + 3*invN*invN*eN*cx1 + 3*invN*eN*eN*cx2 + eN*eN*eN*pEagle.x;
-          edir = exN >= ex ? 1 : -1;
-        }
-        drawMagicalCreature(ex, ey, gSc * (perched ? Math.max(0.80, pEagle.sc * 0.96) : 1.18), edir, t + 0.8, '#223164', { perched, flaring });
-      }
-    } else {
-      lastGuardActive = false;
-      guardShowT = -1;
+      drawMagicalCreature(eagleX, eagleY, gSc * 0.92, Math.cos(eagleAng) >= 0 ? 1 : -1, t + 0.8, '#223164', { perched: false, flaring: true });
+      wishList.forEach(w => { w.hitBox = null; });
+      return;
+    }
+
+    // 10~2초: 기차와 땅 활동을 멈추고 빛 정령으로 수렴
+    if (currentSecLeft <= 10 && currentSecLeft > 2) {
+      const fusionP = easeIO((10 - currentSecLeft) / 8);
+      const ang = t * 0.42;
+      const r = maxR * (0.30 - fusionP * 0.20);
+      const defs = [
+        { col: '#AE0001', ang: ang + 0.10, dir: 1 },
+        { col: '#EEBA35', ang: ang + 1.67, dir: -1 },
+        { col: '#2A623D', ang: ang + 3.24, dir: -1 },
+        { col: '#223164', ang: ang + 4.81, dir: 1 }
+      ];
+      defs.forEach((d, idx) => {
+        const gx = starTarget.x + Math.cos(d.ang) * r;
+        const gy = starTarget.y + Math.sin(d.ang) * r;
+        ctx.save();
+        ctx.globalAlpha = 1 - fusionP * 0.62;
+        ctx.drawImage(getGlowSprite(d.col), gx - 30, gy - 30, 60, 60);
+        ctx.drawImage(getStarSprite(d.col), gx - 10, gy - 10, 20, 20);
+        ctx.restore();
+      });
+      wishList.forEach(w => { w.hitBox = null; });
+      return;
+    }
+
+    // 2~0초: 주변 사물과 전령 활동을 완전히 멈추고 하나의 별로 합체
+    if (currentSecLeft <= 2 && currentSecLeft > 0) {
+      const mergeP = easeIO((2 - currentSecLeft) / 2);
+      const defs = [
+        { col: '#AE0001', ang: 0.10 },
+        { col: '#EEBA35', ang: 1.67 },
+        { col: '#2A623D', ang: 3.24 },
+        { col: '#223164', ang: 4.81 }
+      ];
+      defs.forEach((d, idx) => {
+        const startR = maxR * 0.10;
+        const sx = starTarget.x + Math.cos(d.ang + t * 0.38) * startR;
+        const sy = starTarget.y + Math.sin(d.ang + t * 0.38) * startR;
+        const gx = sx + (starTarget.x - sx) * mergeP;
+        const gy = sy + (starTarget.y - sy) * mergeP;
+        ctx.save();
+        ctx.globalAlpha = 1 - mergeP * 0.78;
+        ctx.drawImage(getGlowSprite(d.col), gx - (34 - mergeP * 18), gy - (34 - mergeP * 18), 68 - mergeP * 36, 68 - mergeP * 36);
+        ctx.drawImage(getStarSprite(d.col), gx - 10, gy - 10, 20, 20);
+        ctx.restore();
+      });
+      wishList.forEach(w => { w.hitBox = null; });
+      return;
     }
 
     const elapsed = finaleTimer > 0 ? (FINALE_DURATION - finaleTimer) : -1;
@@ -4020,13 +4121,19 @@ function applyTreeShape(mode) {
       ctx.fillStyle = isWhiteMode ? '#475569' : '#451a03'; ctx.beginPath(); ctx.arc(rx, ry + 0.6, 2.2, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = isWhiteMode ? '#f1f5f9' : '#fde68a'; ctx.beginPath(); ctx.arc(rx, ry, 1.8, 0, Math.PI * 2); ctx.fill();
     });
-    // 음각 느낌의 텍스트
-    ctx.font = `bold ${Math.max(10.5, Math.round(R * 0.045))}px Georgia, serif`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = isWhiteMode ? 'rgba(255,255,255,0.85)' : 'rgba(28, 12, 3, 0.72)';
-    ctx.fillText('2026 MERRY CHRISTMAS', cx, pY + pH * 0.5 + 1.0);
+    // 명패에 맞춘 자연스러운 두 줄 새김글
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = isWhiteMode ? 'rgba(28, 12, 3, 0.42)' : 'rgba(28, 12, 3, 0.72)';
+    ctx.font = `bold ${Math.max(8.5, Math.round(R * 0.032))}px Georgia, serif`;
+    ctx.fillText('2026', cx, pY + pH * 0.31 + 0.8);
+    ctx.font = `bold ${Math.max(8.5, Math.round(R * 0.034))}px Georgia, serif`;
+    ctx.fillText('MERRY CHRISTMAS', cx, pY + pH * 0.69 + 0.8);
     ctx.fillStyle = isWhiteMode ? '#1e293b' : '#fef3c7';
-    ctx.fillText('2026 MERRY CHRISTMAS', cx, pY + pH * 0.5);
+    ctx.font = `bold ${Math.max(8.5, Math.round(R * 0.032))}px Georgia, serif`;
+    ctx.fillText('2026', cx, pY + pH * 0.31);
+    ctx.font = `bold ${Math.max(8.5, Math.round(R * 0.034))}px Georgia, serif`;
+    ctx.fillText('MERRY CHRISTMAS', cx, pY + pH * 0.69);
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.44)'; ctx.lineWidth = 9; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.arc(cx, cy, R * 0.91, Math.PI * 1.12, Math.PI * 1.38); ctx.stroke();
     ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, R * 0.91, Math.PI * 1.43, Math.PI * 1.48); ctx.stroke();
@@ -4498,10 +4605,16 @@ let secretPropHit = { x: -999, y: -999, r: 0, mode: -1 }, secretPropHits = [], b
         finaleOpeningDone = true;
         finaleShowStep = 1;
         finaleBloomFlash = 1.0;
+        showToast('🎆 1막 점등 — 강렬한 불꽃 쇼가 시작됩니다.');
         addFirework(W * 0.5, H * (fp.isPortrait ? 0.22 : 0.24), 'brocade', '#f43f5e');
         addFirework(W * 0.5, H * (fp.isPortrait ? 0.22 : 0.24), 'pistil', '#3b82f6');
+        addFirework(W * (fp.isPortrait ? 0.32 : 0.34), H * 0.28, 'palm', '#fb923c');
+        addFirework(W * (fp.isPortrait ? 0.68 : 0.66), H * 0.28, 'palm', '#fde68a');
+        addFirework(W * 0.5, H * (fp.isPortrait ? 0.13 : 0.16), 'chrys', '#fffbeb');
         if (fp.isPortrait) {
-          launchMine(W * 0.5, 13);
+              launchMine(W * 0.22, 13, '#f43f5e');
+              launchMine(W * 0.78, 13, '#3b82f6');
+              launchMine(W * 0.5, 16, '#fde68a');
         } else {
           launchMine(W * 0.24, 12);
           launchMine(W * 0.76, 12);
@@ -4546,7 +4659,7 @@ let secretPropHit = { x: -999, y: -999, r: 0, mode: -1 }, secretPropHits = [], b
       }
 
       // Wish Calligraphy anticipation pause (1.2s before wish appears) & spotlight ducking
-      const wishComingSoon = (wishList.length > 0 && elapsed < 276.0 && textFwPts.length === 0 && (finaleNextWishAt - elapsed) <= 1.25 && (finaleNextWishAt - elapsed) > 0);
+      const wishComingSoon = (wishList.length > 0 && elapsed >= 120.0 && elapsed < 185.0 && textFwPts.length === 0 && (finaleNextWishAt - elapsed) <= 1.25 && (finaleNextWishAt - elapsed) > 0);
       const wishDucking = textFwPts.length > 0 || wishComingSoon;
 
       // Spawn queued non-uniform bursts
@@ -4586,14 +4699,14 @@ let secretPropHit = { x: -999, y: -999, r: 0, mode: -1 }, secretPropHits = [], b
               finaleQueue.push({ at: elapsed + k * (0.16 + Math.random() * 0.12), kind: 'rocket', sx: W * (0.35 + frac * 0.3), tx: W * xf, ty: H * yf, type: types[Math.floor(Math.random() * types.length)] });
             }
             if (Math.random() < 0.55) finaleQueue.push({ at: elapsed + 0.1, kind: 'mine', cx: W * (fp.isPortrait ? 0.5 : (Math.random() < 0.5 ? 0.28 : 0.72)), cnt: 11, col: '#fde68a' });
-            finaleNextBurstAt = elapsed + 2.0 + Math.random() * 1.4;
+            finaleNextBurstAt = elapsed + 0.92 + Math.random() * 0.82;
           } else {
             // Dual high-impact + breath
             const t1 = types[Math.floor(Math.random() * types.length)];
             const t2 = types[Math.floor(Math.random() * types.length)];
             finaleQueue.push({ at: elapsed, kind: 'rocket', sx: W * 0.36, tx: W * (fp.xMin + 0.08), ty: ryRand(-0.02), type: t1 });
             finaleQueue.push({ at: elapsed + 0.18 + Math.random() * 0.22, kind: 'rocket', sx: W * 0.64, tx: W * (fp.xMax - 0.08), ty: ryRand(0.02), type: t2 });
-            finaleNextBurstAt = elapsed + (Math.random() < 0.35 ? 0.95 : 1.85) + Math.random() * 0.95;
+            finaleNextBurstAt = elapsed + 0.78 + Math.random() * 0.72;
           }
         } else if (elapsed < 120.0) {
           // Development: non-uniform bursts & breaths
@@ -4671,7 +4784,7 @@ let secretPropHit = { x: -999, y: -999, r: 0, mode: -1 }, secretPropHits = [], b
       }
 
       // Wish Calligraphy Fireworks queue with irregular adaptive timing
-      if (wishList.length > 0 && elapsed >= finaleNextWishAt && elapsed < 276.0 && textFwPts.length === 0) {
+      if (wishList.length > 0 && elapsed >= 120.0 && elapsed >= finaleNextWishAt && elapsed < 185.0 && textFwPts.length === 0) {
         const w = wishList[finaleWishCursor % wishList.length];
         finaleWishCursor++;
         finaleWishEchoDone = false;
@@ -4690,20 +4803,23 @@ let secretPropHit = { x: -999, y: -999, r: 0, mode: -1 }, secretPropHits = [], b
       // Phase transition sound cues & atmosphere pulses (steps 2..6)
       if (elapsed >= 30.0 && finaleShowStep < 2) {
         finaleShowStep = 2; playPhaseTransitionCue(2);
+        showToast('🎇 2막 불꽃 — 폭죽 쇼가 이어집니다.');
       } else if (elapsed >= 120.0 && finaleShowStep < 3) {
         finaleShowStep = 3; playPhaseTransitionCue(3);
-        showToast('💜 3막 · 여운 — 보랏빛 불꽃과 황금 눈발이 이어집니다.');
+        showToast('💜 3막 소원 — 마법 서신이 불꽃 글씨로 빛납니다.');
       } else if (elapsed >= 185.0 && finaleShowStep < 4) {
         finaleShowStep = 4; finaleBloomFlash = Math.max(finaleBloomFlash, 0.45);
         playPhaseTransitionCue(4);
+        showToast('🎉 4막 환호 — 좌우 폭발로 환호를 표현합니다.');
       } else if (elapsed >= 255.0 && finaleShowStep < 5) {
         finaleShowStep = 5; finaleBloomFlash = Math.max(finaleBloomFlash, 0.65);
         playPhaseTransitionCue(5);
         if (fp.isPortrait) launchMine(W * 0.5, 13, '#fde68a');
         else { launchMine(W * 0.22, 12, '#fde68a'); launchMine(W * 0.78, 12, '#fde68a'); }
-        showToast('🎆 5막 · 대향연 — 다채로운 색변화 불꽃이 펼쳐집니다!');
+        showToast('🎆 5막 환호 — 다채로운 불꽃이 절정을 이룹니다.');
       } else if (elapsed >= 290.0 && finaleShowStep < 6) {
         finaleShowStep = 6; playPhaseTransitionCue(6);
+        showToast('✨ 6막 온기 — 금빛 잔상으로 따뜻하게 마무리합니다.');
       }
       if (elapsed >= 255.0 && elapsed < 289.0 && Math.random() < 0.015) {
         finaleBloomFlash = Math.max(finaleBloomFlash, 0.24 + Math.random() * 0.16);
@@ -4954,7 +5070,7 @@ korokPartyTimer = Math.max(0, korokPartyTimer - dt);
     ctx.globalAlpha = 1;
     if (!(cam3DActive && camViewIdx === 2) && spNow.z > treeCenterZ && spNow.sc > 0) drawSantaSleigh(spNow.x, spNow.y, spNow.sc * 0.95, sleighDir, t, sleighIdx);
 
-    const isWishSpot = finaleTimer > 0 && (textFwPts.length > 0 || (wishList.length > 0 && elapsed < 276.0 && (finaleNextWishAt - elapsed) <= 1.25 && (finaleNextWishAt - elapsed) > 0));
+    const isWishSpot = finaleTimer > 0 && (textFwPts.length > 0 || (wishList.length > 0 && elapsed >= 120.0 && elapsed < 185.0 && (finaleNextWishAt - elapsed) <= 1.25 && (finaleNextWishAt - elapsed) > 0));
     const targetTreeDim = isWishSpot ? 0.42 : Math.min(1.0, 0.78 + (finaleTimer > 0 ? finaleRimAlpha * 0.22 : 0));
     treeDimCur += (targetTreeDim - treeDimCur) * Math.min(1, dt * 4.2);
     const treeDim = treeDimCur;
