@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws: wss: https://*.supabase.co; object-src 'none';">
-<!-- Version: v31.0 (2026-12-17) | Zero-download native fonts (no buffering), mobile-optimized parchment banner (no shadowBlur), auto Night Mode on Finale & Countdown -->
-<title>3D Christmas Living World - Fantasy Edition v31.0</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws: wss: https://*.supabase.co; object-src 'none';">
+<!-- Version: v48.7 (2026-12-18) | Zero-download native fonts (no buffering), mobile-optimized parchment banner (no shadowBlur), auto Night Mode on Finale & Countdown -->
+<title>3D Christmas Living World - Fantasy Edition v48.7</title>
 <style>
   html, body { margin: 0; padding: 0; width: 100%; height: 100vh; height: 100dvh; height: -webkit-fill-available; position: fixed; inset: 0; overflow: hidden; touch-action: none; background: #050b14; font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
@@ -96,14 +96,15 @@
     transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s;
   }
   .parchment-modal::before, .parchment-modal::after {
-    content: ''; position: absolute; left: -3px; right: -3px; height: 8px;
+    content: ''; position: absolute; left: 0; right: 0; height: 8px;
     background: linear-gradient(90deg, #78350f, #d97706 20%, #fef08a 50%, #d97706 80%, #78350f);
     border-radius: 5px; box-shadow: 0 3px 8px rgba(0,0,0,0.45); pointer-events: none;
   }
   .parchment-modal::before { top: -4px; }
   .parchment-modal::after { bottom: -4px; }
   .parchment-modal.open { display: flex; }
-  .parchment-modal { overflow-y: auto; overscroll-behavior: contain; }
+  .parchment-modal { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -ms-overflow-style: none; }
+  .parchment-modal::-webkit-scrollbar { display: none; }
   .parchment-modal.fly-seal { transform: translate(-50%, -65%) scale(0.12) rotate(12deg); opacity: 0; }
   .parchment-modal.dust-out { transform: translate(-50%, -48%) scale(0.92); opacity: 0; }
 
@@ -240,13 +241,26 @@
     #btn-snap { right: max(8px, env(safe-area-inset-right)); top: calc(50% + 54px); }
     #btn-finale { right: max(8px, env(safe-area-inset-right)); top: calc(50% + 106px); }
     #ui-wrap { bottom: max(14px, env(safe-area-inset-bottom)); }
-    #wish-input { min-height: 44px; }
-    .m-btn, .qa-btn, .bgm-pill, .fh-chip, .fh-stop { min-height: 44px; }
-    .modal-btns { flex-shrink: 0; padding-bottom: 2px; }
-    .seal-row { gap: 8px; }
-    .seal-opt { width: 44px; height: 44px; }
+    #wish-modal { width: min(352px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 16px 14px; gap: 7px; }
+    #wish-modal .modal-btns { flex-wrap: nowrap; gap: 6px; }
+    #wish-modal .m-btn { flex: 1 1 auto; padding: 0 8px; font-size: 12px; white-space: nowrap; }
+    #wish-modal #wish-save { flex: 1.55 1 auto; }
+    #wish-input { min-height: 42px; padding: 8px 10px; font-size: 15px; }
+    #wish-input::placeholder { font-size: 12px; }
+    .m-btn, .qa-btn, .bgm-pill, .fh-chip, .fh-stop { min-height: 40px; }
+    .modal-btns { flex-shrink: 0; padding-bottom: 0; }
+    .seal-row { gap: 10px; padding: 3px 0; }
+    .seal-opt { width: 40px; height: 40px; }
+    .seal-opt.selected { transform: scale(1.12); }
   }
   @media (max-width: 1024px) and (max-height: 500px) {
+    #wish-modal { width: min(440px, calc(100vw - 124px)); max-height: calc(100dvh - 18px); padding: 12px 14px; gap: 5px; }
+    #wish-modal #wish-input { min-height: 36px; padding: 6px 8px; font-size: 14px; }
+    #wish-modal .seal-row { gap: 10px; margin: 0; padding: 2px 0; }
+    #wish-modal .seal-opt { width: 34px; height: 34px; }
+    #wish-modal .seal-opt.selected { transform: scale(1.1); }
+    #wish-modal .modal-btns { flex-wrap: nowrap; gap: 6px; }
+    #wish-modal .m-btn { min-height: 34px; padding: 4px 10px; font-size: 11.5px; white-space: nowrap; }
     .ctrl-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
     .ctrl-btn .m-ico { width: 20px; height: 20px; }
     #btn-bg { top: calc(50% - 150px); }
@@ -409,12 +423,163 @@
     #btn-snap { top: 264px !important; }
     #btn-finale { top: 314px !important; }
   }
+
+  /* v47.2: short landscape viewports use a scrollable dock, never clipped side rails. */
+  @media (max-width: 1024px) and (orientation: landscape) and (max-height: 500px) {
+    #top-bar, body.white-mode #top-bar {
+      position: fixed !important; top: auto !important; bottom: max(8px, env(safe-area-inset-bottom)) !important;
+      left: max(8px, env(safe-area-inset-left)) !important; right: max(8px, env(safe-area-inset-right)) !important;
+      width: auto !important; height: 58px !important; max-width: none !important;
+      padding: 6px 8px !important; display: flex !important; align-items: center; gap: 7px;
+      overflow-x: auto !important; overflow-y: hidden !important; pointer-events: auto;
+      background: rgba(10,18,35,.84) !important; border: 1px solid rgba(255,225,140,.35) !important;
+      border-radius: 22px; box-sizing: border-box; scrollbar-width: thin; touch-action: pan-x;
+    }
+    #top-bar .ctrl-btn, #top-bar #btn-bg, #top-bar #btn-auto, #top-bar #btn-tree,
+    #top-bar #btn-view, #top-bar #btn-sleigh, #top-bar #btn-snow, #top-bar #btn-deco,
+    #top-bar #btn-globe, #top-bar #btn-music, #top-bar #btn-wish, #top-bar #btn-share,
+    #top-bar #btn-snap, #top-bar #btn-finale {
+      position: static !important; display: inline-flex !important; top: auto !important;
+      left: auto !important; right: auto !important; flex: 0 0 44px;
+      transform: none !important; animation: none !important;
+    }
+    #top-bar.hidden { pointer-events: none; opacity: 0; }
+    #top-bar.hidden .ctrl-btn { pointer-events: none; }
+    #ui-wrap { bottom: max(78px, calc(env(safe-area-inset-bottom) + 78px)); }
+    #crystal-timer { bottom: max(84px, calc(env(safe-area-inset-bottom) + 84px)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ctrl-btn, #menu-toggle, #mobile-hint-btn, #merry { animation: none !important; }
+    .parchment-modal, .ctrl-btn { transition-duration: .01ms !important; }
+  }
+  #top-bar .ctrl-btn:focus-visible, #menu-toggle:focus-visible, #mobile-hint-btn:focus-visible,
+  .m-btn:focus-visible, #quality-select:focus-visible { outline: 3px solid #38bdf8; outline-offset: 3px; }
+  @media (max-width: 1024px) and (orientation: landscape) and (max-height: 500px) {
+    body.show-mobile-labels .ctrl-btn .m-txt { display: none !important; }
+    #top-bar { scroll-padding-inline: 10px; }
+  }
+
+  #room-pill { position:fixed;z-index:36;top:max(64px,calc(env(safe-area-inset-top) + 52px));right:max(12px,env(safe-area-inset-right));background:#172a3edc;color:#fff5d5;border:1px solid #cda95b;border-radius:24px;padding:9px 12px;font:600 12px system-ui;cursor:pointer;max-width:calc(100vw - 24px); }
+  #room-panel { display:none;position:fixed;z-index:46;right:max(10px,env(safe-area-inset-right));top:max(112px,calc(env(safe-area-inset-top) + 100px));width:min(340px,calc(100vw - 20px));max-height:min(65dvh,500px);overflow:auto;box-sizing:border-box;padding:14px;border:1px solid #b88b4b;border-radius:16px;background:#13253ef2;color:#fff8e7;font:13px/1.5 system-ui;box-shadow:0 14px 32px #0009; }
+  #room-panel.open {display:block} #room-panel button {min-height:40px;border-radius:10px;border:1px solid #cda95b;background:#344969;color:#fff8e7;padding:6px 10px;cursor:pointer}
+  #room-panel button:focus-visible,#room-pill:focus-visible {outline:3px solid #38bdf8;outline-offset:2px}
+  #room-panel ul {padding-left:20px;max-height:180px;overflow:auto;overflow-wrap:anywhere} #room-panel li {margin:5px 0} #room-status {color:#fde68a} #room-panel small {opacity:.8}
+  @media(max-width:560px){#room-pill{top:max(64px,calc(env(safe-area-inset-top) + 52px));font-size:11px}#room-panel{top:max(106px,calc(env(safe-area-inset-top) + 94px));max-height:58dvh}}
+#room-join,#room-leave{min-height:40px;padding:8px 12px;border:1px solid #b89d62;border-radius:9px;background:#5c3d37;color:#fff5d6;cursor:pointer}
+#room-participants li{margin:5px 0;overflow-wrap:anywhere}
+@media(max-width:600px){#room-identity{font-size:13px}#room-nickname{font-size:16px}}
+#room-panel [hidden]{display:none!important}
+@media(max-width:640px){
+ #room-panel{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));top:auto;bottom:max(8px,env(safe-area-inset-bottom));width:auto;max-height:min(82dvh,760px);padding:18px 14px 22px;border-radius:20px;overscroll-behavior:contain;box-shadow:0 0 0 100vmax #0007,0 16px 42px #000b}
+ #room-panel button{min-height:44px}#room-panel input{min-height:44px;box-sizing:border-box}
+ #room-identity>div{align-items:stretch}#room-join{flex:1 1 100%}
+ #room-pill{right:max(8px,env(safe-area-inset-right));max-width:calc(100vw - 16px)}
+ #room-participants{max-height:120px!important}
+}
+#presence-widget{position:fixed;z-index:38;top:max(12px,env(safe-area-inset-top));right:max(135px,calc(env(safe-area-inset-right) + 122px));font:600 12px system-ui;color:#fff5dc}
+#presence-chip{height:44px;max-width:250px;display:flex;align-items:center;gap:6px;padding:0 13px;border:1px solid #d4af5799;border-radius:24px;background:#0f1e32dc;color:inherit;cursor:pointer;backdrop-filter:blur(10px)}
+#presence-rotating{max-width:125px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .25s}
+#presence-popover{position:absolute;right:0;top:50px;width:min(300px,calc(100vw - 20px));max-height:60dvh;overflow:auto;box-sizing:border-box;padding:14px;border:1px solid #d4af57;border-radius:14px;background:#14243af5;box-shadow:0 12px 32px #000a}
+#presence-popover[hidden]{display:none!important}
+#presence-popover button{min-height:40px;background:#354b68;color:#fff8e7;border:1px solid #cda95b;border-radius:9px;padding:6px 10px;cursor:pointer}
+.presence-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#presence-popover ul{padding-left:20px;max-height:170px;overflow:auto;overflow-wrap:anywhere}
+#presence-chip:focus-visible,#presence-popover button:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+@media(max-width:767px){#presence-widget{right:max(65px,calc(env(safe-area-inset-right) + 57px))}#presence-rotating{display:none}#presence-chip{height:44px;padding:0 9px;max-width:135px}}
+@media(max-width:360px){#presence-chip{padding:0 7px;font-size:11px}#presence-widget{right:max(61px,calc(env(safe-area-inset-right) + 53px))}}
+@media(prefers-reduced-motion:reduce){#presence-rotating{transition:none}}
+
+/* v48.7 compact mobile layout, overrides legacy scattered media rules */
+#room-panel{display:none;scrollbar-width:thin}
+#room-panel.open{display:block}
+#room-panel .room-header{position:sticky;top:-14px;z-index:2;padding:10px 2px;background:#13253ef7;border-bottom:1px solid #cda95b55}
+#room-panel #room-status{font-size:12px;line-height:1.4;margin:8px 0;color:#ffe3a0;overflow-wrap:anywhere}
+#room-count-row{font-size:12px;color:#e6f5e8;margin:4px 0 10px}
+#room-identity{margin:8px 0!important;padding:10px!important}
+#room-identity label{font-size:13px}
+#room-identity small{display:block;margin-top:7px;font-size:11px;line-height:1.4}
+#room-exit-row{display:flex;justify-content:flex-end;margin:0 0 8px}
+#room-exit-row button{min-height:36px!important;font-size:12px;padding:5px 10px!important}
+#room-panel .room-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:10px 0 14px}
+#room-panel .room-actions #room-finale{min-width:0;white-space:normal}
+#room-panel .room-actions #room-refresh{min-width:0}
+#room-panel .room-actions #room-diagnose:not([hidden]){grid-column:1/-1}
+#room-panel #room-wishes{margin:8px 0 0;max-height:190px;overflow-y:auto;padding-left:22px}
+#room-panel #room-wishes li{padding:5px 0;border-bottom:1px solid #ffffff22;line-height:1.5}
+@media(max-width:767px){
+ #presence-widget{top:max(8px,env(safe-area-inset-top));right:max(66px,calc(env(safe-area-inset-right) + 60px));z-index:39}
+ #presence-chip{height:42px;max-width:112px;font-size:11px}
+ #menu-toggle{top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));min-height:42px}
+ #room-pill{top:max(58px,calc(env(safe-area-inset-top) + 52px));right:max(8px,env(safe-area-inset-right));max-width:calc(100vw - 16px);min-height:38px;padding:7px 11px;font-size:11px}
+ #room-panel{position:fixed;top:auto!important;bottom:max(6px,env(safe-area-inset-bottom));left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));width:auto;max-height:min(80dvh,690px);padding:14px 14px 18px;border-radius:18px;overflow:auto;overscroll-behavior:contain}
+ #room-panel .room-header{top:-14px}
+ #room-panel #room-nickname{min-width:0!important;width:100%;flex:1 1 100%!important}
+ #room-panel #room-join{flex:1 1 100%;width:100%}
+ #room-panel .room-actions button{min-height:44px}
+ #presence-popover{position:fixed;top:max(58px,calc(env(safe-area-inset-top) + 52px));right:max(8px,env(safe-area-inset-right));width:min(300px,calc(100vw - 16px));max-height:55dvh}
+}
+@media(max-width:360px){#presence-widget{right:max(61px,calc(env(safe-area-inset-right) + 55px))}#presence-chip{max-width:95px;padding:0 7px}#room-panel .room-actions{grid-template-columns:1fr}}
+@media(max-height:440px) and (orientation:landscape){#room-panel{max-height:calc(100dvh - 12px);bottom:6px}#presence-popover{max-height:calc(100dvh - 70px)}}
+
+/* v48.7: single membership card */
+#room-identity{display:flex;flex-direction:column;gap:8px}
+#room-identity>div:first-of-type{display:flex;flex-direction:column;gap:8px}
+#room-nickname{width:100%;min-width:0!important;flex:none!important;box-sizing:border-box;font-size:16px}
+#room-join{width:100%;min-height:48px!important;background:#8a631e!important;color:#fff9e6!important;font-weight:700;border-color:#e5c56e!important}
+#room-membership{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:4px}
+#room-membership-state{font-size:12px;color:#a7f3d0;text-align:center}
+#room-membership #room-leave{align-self:center;min-height:36px!important;background:transparent!important;border-color:#8f9bb2!important;color:#e2e8f0!important;font-size:12px}
+#room-membership [hidden]{display:none!important}
+#room-leave-confirm{padding:10px;border:1px solid #cda95b80;border-radius:10px;background:#0a1c30}
+#room-leave-confirm p{font-size:12px;margin:0 0 10px;line-height:1.5}
+.room-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#room-leave-yes{background:#7f3041!important}
+#room-panel #room-count-row{display:none}
 </style>
 
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="c"></canvas><div id="public-letter-overlay" role="dialog" aria-modal="true" aria-labelledby="public-letter-title" style="display:none;position:fixed;z-index:70;inset:0;background:rgba(2,6,23,.70);align-items:center;justify-content:center;padding:18px;box-sizing:border-box">
+  <div style="width:min(380px,94vw);max-height:75dvh;overflow:auto;padding:22px 18px;border-radius:16px;border:3px double #a16207;background:linear-gradient(140deg,#fff9e9,#e9ce96);color:#4a250e;text-align:center;box-shadow:0 16px 50px #0009">
+    <h2 id="public-letter-title" style="font:700 18px Georgia,serif;margin:0 0 12px">💌 광장의 마법 서신</h2>
+    <p id="public-letter-text" style="font:700 18px/1.7 system-ui;overflow-wrap:anywhere;white-space:pre-wrap"></p>
+    <button id="public-letter-close" type="button" style="min-height:44px;padding:8px 22px;border-radius:12px;background:#78350f;color:#fff8e7;border:0;font-weight:700">닫기</button>
+  </div>
+</div>
+
+<button type="button" id="room-pill" aria-controls="room-panel" aria-expanded="false">🏠 광장</button>
+<section id="room-panel" aria-label="공용 크리스마스 광장" role="dialog" aria-modal="false">
+  <div class="room-header" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>🎄 크리스마스 광장</strong><button type="button" id="room-close" aria-label="닫기">✕</button></div>
+  <p id="room-status" role="status" aria-live="polite">연결 준비 중</p>
+  <div id="room-count-row">🟢 현재 <b id="room-count">0</b>명 참여 중</div>
+  <div id="room-identity" style="margin:10px 0;padding:12px;border:1px solid #a88b56;border-radius:12px;background:#241b2bcc">
+    <label for="room-nickname" style="display:block;margin-bottom:6px">✨ 나의 마법 이름 (선택, 2~12자)</label>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><input id="room-nickname" maxlength="12" autocomplete="off" placeholder="예: 별빛마법사" style="flex:1;min-width:130px;padding:10px;border-radius:8px;color:#1c1821;background:#fff8e8"><button id="room-join" type="button">✨ 광장 입장</button></div>
+    <div id="room-name-error" role="alert" style="color:#ffd4a0;font-size:12px"></div>
+    <small>닉네임은 공개돼요. 실명·연락처는 사용하지 마세요.</small>
+  </div>
+  <div id="room-membership" aria-live="polite"><span id="room-membership-state">✨ 입장 전</span>
+      <button id="room-leave" type="button" hidden>광장 나가기</button>
+      <div id="room-leave-confirm" hidden role="group" aria-label="광장 나가기 확인"><p>광장에서 나갈까요? 등록한 소원은 삭제되지 않아요.</p>
+        <div class="room-confirm-actions"><button id="room-leave-cancel" type="button">계속 머물기</button><button id="room-leave-yes" type="button">나가기</button></div>
+      </div>
+    </div>
+  
+  <div class="room-actions"><button type="button" id="room-finale">🎆 공용 피날레 시작</button> <button type="button" id="room-refresh">↻ 새로고침</button> <button type="button" id="room-diagnose" hidden disabled>🩺 연결 진단</button></div>
+  <div id="room-diagnostics" hidden role="status" aria-live="polite" style="display:none;margin:10px 0;padding:9px;border:1px solid #64748b;border-radius:8px;background:#08192c;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,monospace"></div><button type="button" id="room-copy-diagnostics" hidden disabled style="display:none">진단 결과 복사</button><strong>💌 최근 공용 소원 30개</strong><ul id="room-wishes"><li>연결 후 표시됩니다.</li></ul>
+  <small>소원은 💌 마법 서신 메뉴에서 등록하세요. 등록한 소원은 광장에 공개됩니다.</small>
+</section>
+
 <button type="button" id="mobile-hint-btn" title="메뉴 이름표 보기" aria-label="메뉴 이름표 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>메뉴 이름</span></button>
+<div id="presence-widget" aria-label="광장 접속자 상태">
+  <button type="button" id="presence-chip" aria-expanded="false" aria-controls="presence-popover"><span id="presence-dot">🟡</span><span id="presence-count">광장 입장</span><span id="presence-rotating"></span></button>
+  <div id="presence-popover" hidden role="region" aria-label="함께 있는 마법사">
+    <div class="presence-head"><strong>✨ 함께 있는 마법사</strong><button id="presence-close" type="button" aria-label="목록 닫기">✕</button></div>
+    <p id="presence-summary">광장에 입장하면 표시됩니다.</p>
+    <ul id="room-participants" aria-label="현재 접속자"><li>입장하면 표시됩니다.</li></ul>
+    <button id="presence-to-room" type="button">🏠 광장으로 이동</button>
+  </div>
+</div>
 <button type="button" id="menu-toggle" aria-label="메뉴 끄기" title="메뉴 끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>메뉴 끄기</span></button>
 <div id="top-bar">
   <button type="button" class="ctrl-btn" id="btn-bg"><span class="m-ico"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span><span class="m-txt">배경</span><span class="m-val">겨울밤</span></button>
@@ -478,6 +643,7 @@
     <button type="button" class="m-btn m-ok" id="asmr-preset" style="font-size:11.5px; padding:5px 11px;">✨ 전체 분위기 켜기</button>
     <button type="button" class="m-btn m-cancel" id="asmr-mute-all" style="font-size:11.5px; padding:5px 11px;">🔇 모두 끄기</button>
   </div>
+  <div class="asmr-row"><label for="quality-select">📱 화면 품질</label><select id="quality-select" aria-label="화면 품질" style="font-size:16px;min-height:44px;border-radius:8px;padding:5px;background:#fff8e7;color:#3e1f07"><option value="auto">자동</option><option value="high">고품질</option><option value="balanced">균형</option><option value="low">절전</option></select></div>
   <div class="bgm-pills" id="bgm-track-bar">
     <button type="button" class="bgm-pill active" data-track="0">겨울 오르골</button>
     <button type="button" class="bgm-pill" data-track="1">메리 크리스마스</button>
@@ -510,7 +676,7 @@
       <button type="button" class="fh-chip" data-jump="30" title="2막 · 불꽃">2막 불꽃</button>
       <button type="button" class="fh-chip" data-jump="120" title="3막 · 소원">3막 소원</button>
       <button type="button" class="fh-chip" data-jump="185" title="4막 · 환호">4막 환호</button>
-      <button type="button" class="fh-chip" data-jump="255" title="5막 · 환호">5막 환호</button>
+      <button type="button" class="fh-chip" data-jump="255" title="5막 · 절정">5막 절정</button>
       <button type="button" class="fh-chip" data-jump="290" title="6막 · 온기">6막 온기</button>
     </div>
     <span class="fh-time" id="fh-time">05:00</span>
@@ -523,6 +689,8 @@
     <span id="dday-pill"></span>
   </div>
 </div>
+<div id="runtime-error" role="alert" style="display:none;position:fixed;top:72px;left:12px;right:12px;z-index:9999;padding:12px;border-radius:12px;background:#451a1a;color:white;font:13px system-ui"></div>
+<script>window.addEventListener('error',e=>{const p=document.getElementById('runtime-error');if(p){p.style.display='block';p.textContent='실행 오류: '+e.message;}});window.addEventListener('unhandledrejection',e=>{const p=document.getElementById('runtime-error');if(p){p.style.display='block';p.textContent='비동기 오류: '+String(e.reason);}});</script>
 <script>
 (() => {
   'use strict';
@@ -870,15 +1038,129 @@
     setBtnVal('btn-music', anyOn ? 'ON' : '설정 ›');
   }
   const wishList = [];
+  // Public wishes are rendered separately: never count toward the private 10-wish limit.
+  const publicLetters = [];
+  const publicLetterHits = [];
+  const publicLetterModal = $('public-letter-overlay');
+  const publicLetterClose = $('public-letter-close');
+  let publicLetterReturnFocus = null;
+  function closePublicLetter() {
+    publicLetterModal.style.display = 'none';
+    if (publicLetterReturnFocus?.focus) publicLetterReturnFocus.focus();
+  }
+  publicLetterClose.addEventListener('click', closePublicLetter);
+  publicLetterModal.addEventListener('click', e => { if (e.target === publicLetterModal) closePublicLetter(); });
+  function openPublicLetter(letter) {
+    publicLetterReturnFocus = document.activeElement;
+    $('public-letter-text').textContent = letter.text;
+    $('public-letter-title').textContent = '💌 광장의 마법 서신';
+    publicLetterModal.style.display = 'flex';
+    publicLetterClose.focus();
+  }
+  function setPublicLetters(rows) {
+    if (!Array.isArray(rows)) return;
+    const prior = new Map(publicLetters.map(l => [l.id, l]));
+    const unique = new Set();
+    const next = [];
+    for (const row of rows.slice(0, 30)) {
+      const id = String(row?.id || '');
+      if (!id || unique.has(id)) continue;
+      const text = String(row.content || row.text || '').trim().slice(0, 28);
+      if (!text) continue;
+      unique.add(id);
+      const old = prior.get(id);
+      const sealCol = normSealCol(row.seal_color || row.sealCol);
+      next.push({ id, text, sealCol,
+        enteredAt: old?.enteredAt ?? performance.now(),
+        seed: [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) });
+    }
+    publicLetters.splice(0, publicLetters.length, ...next);
+    publicLetterHits.length = 0;
+  }
+  window.christmasPublicLetters = Object.freeze({
+    setWishes: setPublicLetters,
+    getCount: () => publicLetters.length
+  });
+  function findPublicLetterHit(x, y) {
+    for (let i = publicLetterHits.length - 1; i >= 0; i--) {
+      const h = publicLetterHits[i];
+      if (x >= h.x - h.w / 2 - 8 && x <= h.x + h.w / 2 + 8 &&
+          y >= h.y - h.h / 2 - 8 && y <= h.y + h.h / 2 + 8) return h.letter;
+    }
+    return null;
+  }
+  function drawPublicLetters(cosR, sinR, time) {
+    publicLetterHits.length = 0;
+    if (!publicLetters.length || finaleTimer > 0 || cam3DActive || isSnowGlobe) return;
+    const quality = getQuality();
+    const maxVisible = W < 600 ? 5 : W < 1025 ? 7 : 10;
+    const cap = quality === 'low' ? Math.min(maxVisible, 4) : maxVisible;
+    const n = Math.min(cap, publicLetters.length);
+    // Page through up to 30 wishes every 12 seconds; keep a stable order on every client.
+    const page = Math.floor((Date.now() / 12000)) % Math.ceil(publicLetters.length / cap);
+    const start = page * cap;
+    const visible = publicLetters.slice(start, start + cap);
+    ctx.save();
+    for (let i = 0; i < visible.length; i++) {
+      const l = visible[i];
+      const a = (i / Math.max(1, n)) * Math.PI * 2 + time * 0.15 + (l.seed % 30) * 0.007;
+      const radius = 195 + (i % 2) * 27;
+      const yWorld = -120 + (i % 5) * 57 + Math.sin(time * 1.2 + i) * 5;
+      const p = projRaw(Math.cos(a) * radius, yWorld, Math.sin(a) * radius, cosR, sinR);
+      if (p.sc <= 0 || p.z > treeCenterZ + 30) continue;
+      const enter = Math.min(1, (performance.now() - l.enteredAt) / 950);
+      const scale = Math.max(0.65, Math.min(1.2, p.sc)) * (0.55 + enter * 0.45);
+      const w = 43 * scale, h = 32 * scale;
+      const px = p.x, py = p.y - (1 - enter) * 35;
+      if (px < -w || px > W + w || py < -h || py > H + h) continue;
+      ctx.save();
+      ctx.globalAlpha = 0.35 + enter * 0.65;
+      ctx.drawImage(getGlowSprite(l.sealCol), px - w * 0.95, py - h * 1.2, w * 1.9, h * 2.4);
+      ctx.translate(px, py);
+      ctx.rotate(Math.sin(time * 1.4 + i) * 0.055);
+      ctx.fillStyle = 'rgba(0,0,0,.35)';
+      ctx.fillRect(-w / 2 + 2, -h / 2 + 3, w, h);
+      const paper = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+      paper.addColorStop(0, '#fffdf0'); paper.addColorStop(1, '#e9cc91');
+      ctx.fillStyle = paper;ctx.strokeStyle = '#c48c3b';ctx.lineWidth = Math.max(1,scale);
+      ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,Math.max(3,scale*4));ctx.fill();ctx.stroke();
+      ctx.strokeStyle = 'rgba(120,53,15,.5)';ctx.lineWidth = 1;
+      ctx.beginPath();ctx.moveTo(-w/2+2,-h/2+2);ctx.lineTo(0,h*0.1);ctx.lineTo(w/2-2,-h/2+2);ctx.stroke();
+      ctx.fillStyle = l.sealCol;ctx.beginPath();ctx.arc(0,h*0.1,Math.max(4,scale*6),0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle = '#fde68a';ctx.lineWidth = 1;ctx.stroke();
+      ctx.restore();
+      publicLetterHits.push({x:px,y:py,w:Math.max(44,w),h:Math.max(44,h),letter:l});
+    }
+    ctx.restore();
+  }
+
   const MAX_WISHES = 10;
   
 const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
   const STORAGE_KEY = 'xmas_fantasy_wishes_v2';
+  // Stable local identifiers. The server will assign authoritative IDs in the online MVP.
+  function newWishId() {
+    if (globalThis.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    return 'local-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+  }
+  function getWishSnapshot() {
+    return wishList.map(w => ({ id: w.id, text: w.text, sealCol: w.sealCol,
+      yOffset: w.yOffset, phase: w.phase }));
+  }
+  window.christmasWishes = Object.freeze({ getSnapshot: getWishSnapshot });
 
+
+  function commitWishChange() {
+    saveWishesLocal();
+    updateWishBtnBadge();
+    window.dispatchEvent(new CustomEvent('christmas:wishes-changed', {
+      detail: { wishes: getWishSnapshot() }
+    }));
+  }
   function saveWishesLocal() {
     try {
       if (window.location.hash.startsWith('#w=')) return;
-      const data = wishList.map(w => [w.text, w.sealCol, Math.round(w.yOffset), Number(w.phase.toFixed(2))]);
+      const data = wishList.map(w => [w.text, w.sealCol, Math.round(w.yOffset), Number(w.phase.toFixed(2)), w.id || newWishId()]);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch (_) {}
   }
@@ -952,7 +1234,7 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
   function getFwProfile() {
     const isPortrait = W < H;
     const isMobile = W < 640 || isPortrait;
-    const fwMax = isMobile ? 560 : 880;
+    const fwMax = getQuality() === 'low' ? 160 : getQuality() === 'balanced' ? 320 : (isMobile ? 560 : 880);
     const shellScale = Math.min(1.18, Math.max(0.68, Math.min(W, H) / 620));
     const xMin = isPortrait ? 0.18 : 0.12;
     const xMax = isPortrait ? 0.82 : 0.88;
@@ -1043,11 +1325,10 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
     2: ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7'],   // 2막 불꽃: 레인보우
     3: ['#8b5cf6', '#c4b5fd', '#fde68a', '#fb7185'],                         // 3막 소원: 바이올렛 · 라벤더 · 샴페인 · 로즈
     4: ['#10b981', '#22d3ee', '#e879f9', '#fb7185'],                         // 4막 환호: 에메랄드 · 아쿠아 · 마젠타 · 코랄
-    5: ['#f43f5e', '#fb923c', '#fde68a', '#10b981', '#22d3ee', '#a855f7', '#e879f9', '#3b82f6'], // 5막 환호: 전 색상 + 색변화
+    5: ['#f43f5e', '#fb923c', '#fde68a', '#10b981', '#22d3ee', '#a855f7', '#e879f9', '#3b82f6'], // 5막 절정: 전 색상 + 색변화
     6: ['#fde68a', '#fffbeb']                                                // 6막 온기: 웜 골드 · 아이보리
   };
   let actRainIdx = 0;
-  let guardShowT = -1, lastGuardActive = false;
   function getCurrentActNumber(elapsed = (finaleTimer > 0 ? FINALE_DURATION - finaleTimer : 0)) {
     if (elapsed < 30.0) return 1;
     if (elapsed < 120.0) return 2;
@@ -1071,7 +1352,7 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
     if (elapsed < 120.0) return { key: 'act2', label: '2막 · 불꽃', jump: 30 };
     if (elapsed < 185.0) return { key: 'act3', label: '3막 · 소원', jump: 120 };
     if (elapsed < 255.0) return { key: 'act4', label: '4막 · 환호', jump: 185 };
-    if (elapsed < 290.0) return { key: 'act5', label: '5막 · 환호', jump: 255 };
+    if (elapsed < 290.0) return { key: 'act5', label: '5막 · 절정', jump: 255 };
     return { key: 'act6', label: '6막 · 온기', jump: 290 };
   }
   function playPhaseTransitionCue(step) {
@@ -1133,18 +1414,27 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
 
     let lastRenderedSec = -999, currentSecLeft = 999999;
 
+  function wasAutoFinalePlayed(year) {
+    try { return sessionStorage.getItem(`xmas-finale-${year}`) === '1'; }
+    catch (_) { return lastTriggeredMidnightYear === year; }
+  }
   function updateClock() {
     const now = new Date(Date.now() + virtualOffsetMs);
     const y = now.getFullYear(), m = now.getMonth(), d = now.getDate(), hr = now.getHours();
     const mid = new Date(y, m, d);
-    const xmas = now >= new Date(y, 11, 26) ? new Date(y + 1, 11, 25) : new Date(y, 11, 25);
+    const christmasMidnight = new Date(y, 11, 25);
+    const xmas = now >= new Date(y, 11, 26) ? new Date(y + 1, 11, 25) : christmasMidnight;
     const diffMs = xmas - now;
     const secLeft = Math.ceil(diffMs / 1000);
     currentSecLeft = secLeft;
     document.body.classList.toggle('countdown-active', secLeft <= 300 && secLeft > 0 && finaleTimer <= 0);
 
-    if (secLeft <= 0 && secLeft >= -60 && lastTriggeredMidnightYear !== y && finaleTimer <= 0) {
+    const afterChristmasMs = now - christmasMidnight;
+    if (afterChristmasMs >= 0 && afterChristmasMs < FINALE_DURATION * 1000 &&
+        lastTriggeredMidnightYear !== y && finaleTimer <= 0 &&
+        !wasAutoFinalePlayed(y)) {
       lastTriggeredMidnightYear = y;
+      try { sessionStorage.setItem(`xmas-finale-${y}`, "1"); } catch (_) {}
       playFantasyBell([164.81, 329.63, 659.25, 830.61, 987.77], 0.04, 2.2, 0.095);
       triggerGrandFinale(true);
     }
@@ -1233,7 +1523,6 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
         lastTriggeredMidnightYear = -1; lastCdSec = -1; lastRenderedSec = -999;
         showToast(`⏱️ 크리스마스 ${s}초 전으로 이동했습니다.`);
       }
-      guardShowT = -1;
       updateClock();
     });
   });
@@ -1262,6 +1551,21 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
   $('qa-close').addEventListener('click', e => { e.stopPropagation(); qaBarEl.classList.remove('open'); });
 
   const canvas = $('c'), ctx = canvas.getContext('2d');
+  const isMobileDevice = window.matchMedia ? window.matchMedia('(max-width: 1024px), (pointer: coarse)').matches : window.innerWidth <= 1024;
+  let qualityPreference = 'auto';
+  try { qualityPreference = localStorage.getItem('xmas_quality_v472') || 'auto'; } catch (_) {}
+  if (!['auto','high','balanced','low'].includes(qualityPreference)) qualityPreference = 'auto';
+  let autoQuality = isMobileDevice ? 'balanced' : 'high';
+  const getQuality = () => qualityPreference === 'auto' ? autoQuality : qualityPreference;
+  const qualityDpr = () => ({ high: 2, balanced: 1.5, low: 1 })[getQuality()];
+  let qualityFrameCount = 0, qualitySlowFrames = 0, qualityFastFrames = 0;
+  const qualitySelect = $('quality-select');
+  if (qualitySelect) qualitySelect.value = qualityPreference;
+  qualitySelect?.addEventListener('change', () => {
+    qualityPreference = qualitySelect.value;
+    try { localStorage.setItem('xmas_quality_v472', qualityPreference); } catch (_) {}
+    resize(); showToast(`📱 화면 품질: ${qualitySelect.selectedOptions[0]?.textContent || qualityPreference}`);
+  });
   let W = 800, H = 600, nightGrad, whiteGrad;
   function getDefaultZoom(globe = isSnowGlobe) {
     const isPortrait = W < H;
@@ -1269,7 +1573,7 @@ const HOUSE_COLS = Object.freeze(['#AE0001', '#2A623D', '#223164', '#EEBA35']);
     return isPortrait ? 850 : 670;
   }
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, qualityDpr());
     W = Math.max(1, window.innerWidth);
     H = Math.max(1, window.innerHeight);
     canvas.width = Math.round(W * dpr);
@@ -1673,7 +1977,7 @@ function applyTreeShape(mode) {
   }
 
   let globeShake = 0, sleighWobble = 0, rotY = 0, velY = 0.35, targetZoom = getDefaultZoom(false), zoom = targetZoom, windBoost = 0, lastBadgePct = -1;
-  let sleighHit = { x: -999, y: -999, r: 0 }, trainAngle = 0, trainBoost = 0, trainHit = { x: -999, y: -999, r: 0 };
+  let sleighHit = { x: -999, y: -999, r: 0 }, trainAngle = 0, trainBoost = 0, trainHit = { x: -999, y: -999, r: 0 }, trainCarHits = [];
   let olafHop = 0, olafHopVel = 0, lastUserActivityT = performance.now(), lampLightLevel = 1.0, cabinLightLevel = 1.0, hideOrnaments = true, draggedOrnament = null;
   const landedGifts = [];
   const olafHeadSnow = Array.from({ length: 36 }, () => ({ x: Math.random(), y: Math.random(), r: 3.0 + Math.random() * 6.5, vy: 0.09 + Math.random() * 0.13, vx: (Math.random() - 0.5) * 0.05, ph: Math.random() * 6.28 }));
@@ -1979,6 +2283,7 @@ function applyTreeShape(mode) {
     playFantasyBell([523.25, 659.25, 783.99, 1046.5], 0.06, 1.3, 0.08);
   }
 
+  let lastTreeTapTime = 0, lastTreeTapX = -999, lastTreeTapY = -999, treeHintCount = 0, treeMorphDiscovered = false;
   function triggerMorph(fx, fy) {
     shapeIdx = (shapeIdx + 1) % shapes.length;
     themeIdx = (themeIdx + 1) % themes.length;
@@ -2248,7 +2553,7 @@ function applyTreeShape(mode) {
     }
     if (Array.isArray(loaded) && loaded.length > 0) {
       loaded.slice(0, MAX_WISHES).forEach((item, idx) => {
-        const [text, sealCol, yOffset, phase] = item;
+        const [text, sealCol, yOffset, phase, storedId] = item;
         const wObj = {
           text: String(text).slice(0, 28),
           sealCol: normSealCol(sealCol),
@@ -2262,6 +2567,7 @@ function applyTreeShape(mode) {
         }
       });
       updateWishBtnBadge();
+      if (!isSharedLink) saveWishesLocal();
       if (isSharedLink)       showToast(`💌 수호 전령이 마법 서신 ${wishList.length}개를 전달합니다.`);
     }
   })();
@@ -2302,9 +2608,9 @@ function applyTreeShape(mode) {
     }
     if (wishList.length >= MAX_WISHES) { showToast(`✨ 마법 서신은 최대 ${MAX_WISHES}개까지 등록할 수 있습니다.`); return; }
     const idx = wishList.length;
-    const wishObj = { text, sealCol: selectedSealCol, yOffset: -115 + ((idx * 38) % 230), phase: idx * 1.4, hitBox: null, currentAng: 0, delivering: true };
+    const wishObj = { id: newWishId(), text, sealCol: selectedSealCol, yOffset: -115 + ((idx * 38) % 230), phase: idx * 1.4, hitBox: null, currentAng: 0, delivering: true };
     wishList.push(wishObj);
-    updateWishBtnBadge();
+    commitWishChange();
     closeWishModalWithEffect(true);
     flyingLetters.push({ progress: 0, col: selectedSealCol, targetWish: wishObj, trailPts: [] });
     playChime(659.25, 0.55, 0.1);
@@ -2334,8 +2640,7 @@ function applyTreeShape(mode) {
   wishInput.addEventListener('keydown', e => { if (e.key === 'Enter') addWishItem(); });
   $('wish-save').addEventListener('click', addWishItem);
   $('wish-clear').addEventListener('click', () => {
-    wishList.length = 0; updateWishBtnBadge();
-	saveWishesLocal();
+    wishList.length = 0; commitWishChange();
     closeWishModalWithEffect(false); showToast('트리의 마법 서신을 모두 삭제했습니다.');
   });
   $('wish-close').addEventListener('click', () => closeWishModalWithEffect(false));
@@ -2365,8 +2670,7 @@ function applyTreeShape(mode) {
           const idx = wishList.indexOf(hitW);
           if (idx !== -1) {
             wishList.splice(idx, 1);
-            updateWishBtnBadge();
-		saveWishesLocal();
+            commitWishChange();
             playChime(440, 0.35, 0.08);
             showToast(`🗑️ '${hitW.text}' 마법 서신을 삭제했습니다.`);
           }
@@ -2462,6 +2766,7 @@ function applyTreeShape(mode) {
       if (!isClick) {
         playChime(1046.5, 0.3, 0.06);
         showToast('✨ 마법 서신의 위치를 정돈했습니다.');
+          commitWishChange();
       } else {
         if (!draggedWish.delivering) {
           draggedWish.delivering = true;
@@ -2472,6 +2777,10 @@ function applyTreeShape(mode) {
         showToast(`✨ ${meta.name}이 '${draggedWish.text}' 서신을 다시 수호합니다.`);
 	}
       draggedWish = null; isDraggingCanvas = false; return;
+    }
+    if (isDraggingCanvas && isClick && Number.isFinite(x) && Number.isFinite(y)) {
+      const publicHit = findPublicLetterHit(x, y);
+      if (publicHit) { openPublicLetter(publicHit); isDraggingCanvas = false; return; }
     }
     if (draggedOrnament) {
       if (dragMoved) {
@@ -2594,8 +2903,9 @@ function applyTreeShape(mode) {
         } else if (sleighHit.r > 0 && Math.hypot(x - sleighHit.x, y - sleighHit.y) <= sleighHit.r) {
           parachutes.push({ x: sleighHit.x, y: sleighHit.y + 12, vy: 55, phase: 0 });
           playChime(880, 0.4, 0.08); showToast('🎅 산타 썰매에서 낙하산 선물이 내려옵니다.');
-        } else if (shapeIdx !== 3 && trainHit.r > 0 && Math.hypot(x - trainHit.x, y - trainHit.y) <= trainHit.r) {
-          trainBoost = 2.6; addFirework(trainHit.x, trainHit.y - 12); playTrainWhistle();
+        } else if (shapeIdx !== 3 && ((trainHit.r > 0 && Math.hypot(x - trainHit.x, y - trainHit.y) <= trainHit.r) || trainCarHits.some(c => Math.hypot(x - c.x, y - c.y) <= c.r))) {
+          const whistlePt = trainHit.r > 0 ? trainHit : (trainCarHits[0] || { x, y });
+          trainBoost = 2.6; addFirework(whistlePt.x, whistlePt.y - 12); playTrainWhistle();
           showToast('🚂 크리스마스 특급 열차가 기적을 울립니다.');
         } else if (shapeIdx !== 3 && snowman.grow > 0.7 && snowman.sr > 0 && Math.hypot(x - snowman.sx, y - snowman.sy) <= snowman.sr) {
           snowman.waveT = 1.0;
@@ -2631,7 +2941,23 @@ function applyTreeShape(mode) {
           showToast('🎅 산타 썰매에서 낙하산 선물이 내려옵니다.');
         } else {
           const hitTree = pts.some(pt => pt.sc > 0 && pt.pz <= treeCenterZ + 35 && Math.hypot(pt.px - x, pt.py - y) < 28);
-          if (hitTree) triggerMorph(x, y);
+          if (hitTree) {
+            const nowTap = performance.now();
+            if ((nowTap - lastTreeTapTime) < 380 && Math.hypot(x - lastTreeTapX, y - lastTreeTapY) < 60) {
+              lastTreeTapTime = 0;
+              treeMorphDiscovered = true;
+              triggerMorph(x, y);
+            } else {
+              lastTreeTapTime = nowTap; lastTreeTapX = x; lastTreeTapY = y;
+              windBoost = Math.max(windBoost, 0.35);
+              for (let k = 0; k < 14; k++) cursorDust.push({ x, y, vx: (Math.random() - 0.5) * 145, vy: -30 - Math.random() * 115, al: 1, sz: 3.8 + Math.random() * 2, col: k % 2 ? '#fef08a' : '#fffbeb' });
+              playPentaChime(0.05);
+              if (!treeMorphDiscovered && treeHintCount < 2) {
+                treeHintCount++;
+                showToast(treeHintCount === 1 ? '✨ 트리를 한 번 더 빠르게 톡톡! 모양이 바뀝니다.' : '💡 더블 탭으로 다른 트리로 변신할 수 있어요.');
+              }
+            }
+          }
           else if (cam3DActive && camViewIdx === 1) {
             olafHopVel = 115;
             for (let k = 0; k < 16; k++) cursorDust.push({ x, y, vx: (Math.random() - 0.5) * 160, vy: -40 - Math.random() * 110, al: 1, sz: 4.5, col: '#e0f2fe' });
@@ -3141,7 +3467,7 @@ function applyTreeShape(mode) {
     }
   }
   function drawChristmasTrain(cosR, sinR, isFrontPass) {
-    if (shapeIdx === 3 || (cam3DActive && camViewIdx === 3)) { trainHit.r = 0; return; }
+    if (shapeIdx === 3 || (cam3DActive && camViewIdx === 3)) { trainHit.r = 0; trainCarHits.length = 0; return; }
     const railR = 132 * getStageSpread(), baseY = treeH / 2 + 40;
     const cars = [
       { offset: 0, col: '#b91c1c', dark: '#7f1d1d', isEngine: true, isOpenRear: false },
@@ -3156,8 +3482,9 @@ function applyTreeShape(mode) {
       if (p.sc <= 0 || (isFrontPass && p.z > treeCenterZ) || (!isFrontPass && p.z <= treeCenterZ)) continue;
       const nextP = projRaw(Math.cos(ang + 0.05) * railR, baseY, Math.sin(ang + 0.05) * railR, cosR, sinR);
       const dir = nextP.x >= p.x ? 1 : -1;
+      trainCarHits.push({ x: p.x, y: p.y - 10 * p.sc, r: Math.max(c.isEngine ? 44 : 38, (c.isEngine ? 48 : 42) * p.sc) });
       if (c.isEngine) {
-        trainHit = { x: p.x, y: p.y - 10 * p.sc, r: 30 * p.sc };
+        trainHit = { x: p.x, y: p.y - 10 * p.sc, r: Math.max(44, 48 * p.sc) };
         if (Math.random() < 0.45 && trainSteam.length < 90) trainSteam.push({ x: tx, y: baseY - 24, z: tz, vy: -28 - Math.random() * 18, al: 0.85, sz: 3.5 + Math.random() * 3 });
       }
       ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.sc * dir, p.sc);
@@ -3555,14 +3882,14 @@ function applyTreeShape(mode) {
 
   function drawWishRibbonsAndAscension(cosR, sinR, t) {
     const countdownActive = (currentSecLeft <= 300 && currentSecLeft > 0 && finaleTimer <= 0);
-    if (!countdownActive) return;
-
-    const easeIO = p => { p = Math.max(0, Math.min(1, p)); return p * p * (3 - 2 * p); };
-    const isPort = W < H;
-    const gSc = isPort ? 0.42 : 0.50;
-    const groundY = H * (isPort ? 0.77 : 0.79);
-    const railR = 132 * getStageSpread();
     const starTarget = projRaw(0, shapeIdx === 3 ? -treeH / 2 - 42 : (shapeIdx === 1 ? -treeH * 0.67 - 18 : (shapeIdx === 0 ? -treeH * 0.45 - 38 : -treeH / 2 - 18)), 0, cosR, sinR);
+
+    if (countdownActive) {
+      const easeIO = p => { p = Math.max(0, Math.min(1, p)); return p * p * (3 - 2 * p); };
+      const isPort = W < H;
+      const gSc = isPort ? 0.42 : 0.50;
+      const groundY = H * (isPort ? 0.77 : 0.79);
+      const railR = 132 * getStageSpread();
 
     // 300~181초: 봉인 실링은 기존 마법 서신 결속과 함께 트리 주변에서 맥박
     if (currentSecLeft > 180) {
@@ -3584,12 +3911,8 @@ function applyTreeShape(mode) {
         ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(5, 8 * p.sc), 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       });
-      wishList.forEach(w => { w.hitBox = null; });
-      return;
-    }
-
+    } else if (currentSecLeft <= 180 && currentSecLeft > 120) {
     // 180~121초: 봉인에서 깨어나는 전령의 자유 놀이
-    if (currentSecLeft <= 180 && currentSecLeft > 120) {
       const wakeP = easeIO((180 - currentSecLeft) / 60);
 
       // 사자: 기차를 쫓아 눈밭을 뛰어다님
@@ -3601,7 +3924,7 @@ function applyTreeShape(mode) {
 
       // 오소리: 오른쪽 선물 옆 눈밭을 파고 선물을 발견
       const giftRef = landedGifts.length > 0 ? landedGifts[landedGifts.length - 1] : null;
-      const badgerBase = giftRef ? projRaw(giftRef.x - 22, H * 0.79, 0, cosR, sinR) : projRaw(maxR * 0.54, treeH * 0.32, 34, cosR, sinR);
+      const badgerBase = giftRef ? { x: giftRef.x - 22, y: H * 0.79 } : projRaw(maxR * 0.54, treeH * 0.32, 34, cosR, sinR);
       const digCycle = (Math.sin(t * 1.55) + 1) * 0.5;
       const badgerX = badgerBase.x + (digCycle - 0.5) * 18;
       const badgerY = badgerBase.y + (digCycle > 0.82 ? 7 : 0);
@@ -3623,12 +3946,8 @@ function applyTreeShape(mode) {
       const eagleY = starTarget.y - 24 + Math.sin(eagleAng) * 46;
       const eagleDir = Math.cos(eagleAng + 0.02) >= 0 ? 1 : -1;
       drawMagicalCreature(eagleX, eagleY, gSc * 0.94, eagleDir, t + 0.8, '#223164', { perched: false, flaring: true });
-      wishList.forEach(w => { w.hitBox = null; });
-      return;
-    }
-
+    } else if (currentSecLeft <= 120 && currentSecLeft > 10) {
     // 120~11초: 기차·트리·선물과 직접 연결된 공전 단계
-    if (currentSecLeft <= 120 && currentSecLeft > 10) {
       const orbitP = easeIO((120 - currentSecLeft) / 110);
       const shrinkP = easeIO((30 - currentSecLeft) / 20);
       const orbitAngle = t * (0.18 + orbitP * 0.12);
@@ -3660,12 +3979,8 @@ function applyTreeShape(mode) {
         eagleY += (starTarget.y - eagleY) * shrinkP;
       }
       drawMagicalCreature(eagleX, eagleY, gSc * 0.92, Math.cos(eagleAng) >= 0 ? 1 : -1, t + 0.8, '#223164', { perched: false, flaring: true });
-      wishList.forEach(w => { w.hitBox = null; });
-      return;
-    }
-
+    } else if (currentSecLeft <= 10 && currentSecLeft > 2) {
     // 10~2초: 기차와 땅 활동을 멈추고 빛 정령으로 수렴
-    if (currentSecLeft <= 10 && currentSecLeft > 2) {
       const fusionP = easeIO((10 - currentSecLeft) / 8);
       const ang = t * 0.42;
       const r = maxR * (0.30 - fusionP * 0.20);
@@ -3684,12 +3999,8 @@ function applyTreeShape(mode) {
         ctx.drawImage(getStarSprite(d.col), gx - 10, gy - 10, 20, 20);
         ctx.restore();
       });
-      wishList.forEach(w => { w.hitBox = null; });
-      return;
-    }
-
+    } else if (currentSecLeft <= 2 && currentSecLeft > 0) {
     // 2~0초: 주변 사물과 전령 활동을 완전히 멈추고 하나의 별로 합체
-    if (currentSecLeft <= 2 && currentSecLeft > 0) {
       const mergeP = easeIO((2 - currentSecLeft) / 2);
       const defs = [
         { col: '#AE0001', ang: 0.10 },
@@ -3709,15 +4020,13 @@ function applyTreeShape(mode) {
         ctx.drawImage(getStarSprite(d.col), gx - 10, gy - 10, 20, 20);
         ctx.restore();
       });
-      wishList.forEach(w => { w.hitBox = null; });
-      return;
+    }
     }
 
     const elapsed = finaleTimer > 0 ? (FINALE_DURATION - finaleTimer) : -1;
     // 카운트다운 마지막 60초: 소원 리본들이 꼭대기 별과 공명하며 에너지를 모음
     if (currentSecLeft <= 60 && currentSecLeft > 0 && finaleTimer <= 0 && wishList.length > 0) {
       const chP = Math.min(1, Math.max(0, (60 - currentSecLeft) / 60));
-      const starTarget = projRaw(0, shapeIdx === 3 ? -treeH / 2 - 42 : (shapeIdx === 1 ? -treeH * 0.67 - 18 : (shapeIdx === 0 ? -treeH * 0.45 - 38 : -treeH / 2 - 18)), 0, cosR, sinR);
       ctx.save();
       wishList.forEach((w, idx) => {
         if (!w.hitBox) return;
@@ -3732,7 +4041,6 @@ function applyTreeShape(mode) {
     // 정시 피날레 0.0~0.5초 정적 후 0.5~3.0초 동안 소원들이 트리 꼭대기 별로 압축 수렴
     if (elapsed >= 0 && elapsed < 3.1) {
       const conv = elapsed < 0.5 ? 0 : Math.min(1, (elapsed - 0.5) / 2.4);
-      const starTarget = projRaw(0, shapeIdx === 3 ? -treeH / 2 - 42 : (shapeIdx === 1 ? -treeH * 0.67 - 18 : (shapeIdx === 0 ? -treeH * 0.45 - 38 : -treeH / 2 - 18)), 0, cosR, sinR);
       const orbs = wishList.length > 0 ? wishList : [{ sealCol: '#AE0001', yOffset: -80, phase: 0 }, { sealCol: '#2A623D', yOffset: 10, phase: 1.5 }, { sealCol: '#223164', yOffset: 80, phase: 3.1 }, { sealCol: '#EEBA35', yOffset: -30, phase: 4.7 }];
       orbs.forEach((w) => {
         const normY = Math.max(0.15, Math.min(0.95, (w.yOffset + treeH * 0.5) / treeH));
@@ -4426,9 +4734,27 @@ let secretPropHit = { x: -999, y: -999, r: 0, mode: -1 }, secretPropHits = [], b
    let t = 0, sleighAngle = 0, fwCooldown = 0, lastTime = performance.now();
    let renderLoopId = 0;
   let slowFrameStreak = 0, lowPerfMode = false;
+  let lastPaintAt = 0;
 
   function loop(now) {
     try {
+      // Keep time-based countdown accurate even if visual frames are throttled.
+      const minFrameMs = getQuality() === 'low' ? 33 : 0;
+      if (minFrameMs && now - lastPaintAt < minFrameMs) return;
+      lastPaintAt = now;
+      if (qualityPreference === 'auto' && !document.hidden) {
+        qualityFrameCount++;
+        const delta = now - lastTime;
+        if (delta > 38 && delta < 250) qualitySlowFrames++;
+        else if (delta > 0 && delta < 22) qualityFastFrames++;
+        if (qualityFrameCount >= 150) {
+          const previous = autoQuality;
+          if (qualitySlowFrames > 65) autoQuality = 'low';
+          else if (qualityFastFrames > 125 && autoQuality === 'low') autoQuality = 'balanced';
+          if (previous !== autoQuality) resize();
+          qualityFrameCount = qualitySlowFrames = qualityFastFrames = 0;
+        }
+      }
      syncFinaleTimerFromEpoch();
     updateClock();
     const rawDt = Math.max(0, (now - lastTime) * 0.001);
@@ -4439,7 +4765,7 @@ let secretPropHit = { x: -999, y: -999, r: 0, mode: -1 }, secretPropHits = [], b
       slowFrameStreak = 0;
     }
     const dt = Math.min(rawDt, 0.05);
-    sleighHit.r = 0; trainHit.r = 0;
+    sleighHit.r = 0; trainHit.r = 0; trainCarHits.length = 0;
     if (cam3DActive && camViewIdx === 1) { snowman.sx = -999; snowman.sy = -999; snowman.sr = 0; }
     const lerpSpd = Math.min(1, dt * 1.5);
     if (!isWhiteMode) {
@@ -4500,8 +4826,6 @@ let secretPropHit = { x: -999, y: -999, r: 0, mode: -1 }, secretPropHits = [], b
         });
       }
     }
-    ctx.restore();
-
     if (!isWhiteMode) {
       ctx.save();
       const auroraMult = (shapeIdx === 7 ? 2.2 : 1.0) * (finaleTimer > 0 ? (1.45 + finaleRimAlpha * 0.65) : 1.0);
@@ -4816,7 +5140,7 @@ let secretPropHit = { x: -999, y: -999, r: 0, mode: -1 }, secretPropHits = [], b
         playPhaseTransitionCue(5);
         if (fp.isPortrait) launchMine(W * 0.5, 13, '#fde68a');
         else { launchMine(W * 0.22, 12, '#fde68a'); launchMine(W * 0.78, 12, '#fde68a'); }
-        showToast('🎆 5막 환호 — 다채로운 불꽃이 절정을 이룹니다.');
+        showToast('🎆 5막 절정 — 다채로운 불꽃이 절정을 이룹니다.');
       } else if (elapsed >= 290.0 && finaleShowStep < 6) {
         finaleShowStep = 6; playPhaseTransitionCue(6);
         showToast('✨ 6막 온기 — 금빛 잔상으로 따뜻하게 마무리합니다.');
@@ -5003,7 +5327,7 @@ korokPartyTimer = Math.max(0, korokPartyTimer - dt);
       ctx.beginPath();
       for (let i = 0; i < snow.length; i++) {
         const s = snow[i];
-        if (s.layer !== layer) continue;
+        if (s.layer !== layer || (getQuality() === 'low' && i % 3 !== 0) || (getQuality() === 'balanced' && i % 2 !== 0)) continue;
         if (useFullScreenSnow) {
           if (s.sx === undefined) { s.sx = Math.random() * W; s.sy = Math.random() * H; }
           s.sy += (s.sp * (0.48 + layer * 0.22)) * (1 + windBoost * 1.4) * dt;
@@ -5081,8 +5405,10 @@ korokPartyTimer = Math.max(0, korokPartyTimer - dt);
     });
     pts.sort((a, b) => b.pz - a.pz);
     let coreDrawn = false;
+    const pointStride = getQuality() === 'low' ? 3 : getQuality() === 'balanced' ? 2 : 1;
     pts.forEach(pt => {
       if (pt.sc <= 0) return;
+      if (pointStride > 1 && pt.type === 'leaf' && pt.idx % pointStride !== 0) return;
       if (!coreDrawn && pt.pz < treeCenterZ) { drawTreeCoreSilhouette(cosR, sinR); coreDrawn = true; }
       if (pt.type === 'orn') {
         pt.ripple = Math.max(0, (pt.ripple || 0) - dt * 1.4);
@@ -5153,7 +5479,7 @@ korokPartyTimer = Math.max(0, korokPartyTimer - dt);
       }
     });
 
-drawUserOrnaments(cosR, sinR, t); drawSecretTreeProps(cosR, sinR, t); drawStageWings(cosR, sinR, t, true); drawChristmasTrain(cosR, sinR, true); drawForestFriendsAndSnowman(cosR, sinR, t, dt, true); drawWishRibbonsAndAscension(cosR, sinR, t);
+drawUserOrnaments(cosR, sinR, t); drawSecretTreeProps(cosR, sinR, t); drawStageWings(cosR, sinR, t, true); drawChristmasTrain(cosR, sinR, true); drawForestFriendsAndSnowman(cosR, sinR, t, dt, true); drawWishRibbonsAndAscension(cosR, sinR, t); drawPublicLetters(cosR, sinR, t);
 
     for (let i = flyingLetters.length - 1; i >= 0; i--) {
       const fl = flyingLetters[i];
@@ -5561,10 +5887,317 @@ drawUserOrnaments(cosR, sinR, t); drawSecretTreeProps(cosR, sinR, t); drawStageW
     }
   });
   window.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { closeAllModals(); qaBarEl.classList.remove('open'); }
+    if (e.key === 'Escape') { closeAllModals(); closePublicLetter(); qaBarEl.classList.remove('open'); }
   });
   updateClock();
   if (!document.hidden) renderLoopId = requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+// Set these two values after running supabase_single_room.sql.
+window.XMAS_SUPABASE_CONFIG = Object.freeze({
+  url: 'https://qpqhyzggfgyhrwmgfhgz.supabase.co',
+  publishableKey: 'sb_publishable_XuxFykQanj_aS5kVhQt68g_w2Q5VVg2',
+  roomId: '00000000-0000-4000-8000-000000000048'
+});
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const cfg = window.XMAS_SUPABASE_CONFIG;
+  const pill = $('room-pill'), panel = $('room-panel'), status = $('room-status'), list = $('room-wishes');
+  const setStatus = msg => { status.textContent = msg; };
+  const setPill = msg => { pill.textContent = msg; };
+  const toggle = open => { panel.classList.toggle('open',open); pill.setAttribute('aria-expanded',String(open)); };
+  pill.addEventListener('click',()=>toggle(!panel.classList.contains('open')));
+  $('room-close').addEventListener('click',()=>toggle(false));
+  const diagEl = $('room-diagnostics'), copyBtn = $('room-copy-diagnostics');
+  const showError = e => { console.error('[xmas-room]',e); logDiag('연결 오류','실패',describeError(e)); setStatus('연결 오류: '+String(e?.message || e).slice(0,150)); };
+  let db, user, channel, connected = false, lastRoomStartedAt = null;
+  let isAdmin=false;
+  const diagLines = [];
+  const stamp = () => new Date().toLocaleTimeString('ko-KR');
+  const logDiag = (label, result, detail = '') => {
+    const line = `[${stamp()}] ${label}: ${result}${detail ? ' | ' + String(detail).slice(0,180) : ''}`;
+    diagLines.push(line);
+    if (diagLines.length > 35) diagLines.shift();
+    diagEl.textContent = diagLines.join('\n');
+    if(isAdmin){diagEl.hidden=false;copyBtn.hidden=false;diagEl.style.display='block';copyBtn.style.display='inline-block';}
+    console.info('[xmas-diagnostic]', line);
+  };
+  const explain = err => {
+    const message = String(err?.message || err || '알 수 없는 오류');
+    const code = String(err?.code || err?.status || '');
+    if (/Failed to fetch|NetworkError|Load failed/i.test(message)) return '네트워크, 프로젝트 URL, CSP 또는 광고 차단기를 확인하세요.';
+    if (/Invalid API key|invalid.*jwt|401|403/i.test(message) || code === '401' || code === '403') return 'Publishable Key 및 인증 설정을 확인하세요.';
+    if (/anonymous|signups not allowed/i.test(message)) return 'Authentication > Anonymous Sign-Ins를 활성화하세요.';
+    if (code === '42P01' || /relation .* does not exist/i.test(message)) return 'SQL 파일을 Supabase SQL Editor에서 실행하세요.';
+    if (code === '42501' || /permission denied|row-level security/i.test(message)) return 'RLS 정책 및 authenticated 권한을 확인하세요.';
+    if (code === 'PGRST116') return '고정 공용 방 레코드가 있는지 확인하세요.';
+    return '상세 오류 코드와 Supabase 대시보드 로그를 확인하세요.';
+  };
+  const describeError = err => `${err?.code || err?.status || 'ERROR'}: ${err?.message || String(err)} → ${explain(err)}`;
+  async function timed(label, operation, timeout = 9000) {
+    let timer;
+    try {
+      const result = await Promise.race([
+        Promise.resolve().then(operation),
+        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(label + ' 응답 시간 초과 (' + timeout + 'ms)')), timeout); })
+      ]);
+      if (result?.error) throw result.error;
+      logDiag(label, '정상');
+      return result;
+    } catch (err) {
+      logDiag(label, '실패', describeError(err));
+      throw err;
+    } finally { clearTimeout(timer); }
+  }
+  async function runDiagnostics() {
+    diagLines.length = 0;
+    logDiag('페이지', location.protocol === 'https:' || location.hostname === 'localhost' ? '보안 컨텍스트 확인' : '주의', 'HTTPS 또는 localhost 사용 권장');
+    logDiag('프로젝트 설정', configured ? '형식 확인' : '미설정', configured ? 'URL 형식 및 키 길이만 검사됨' : 'URL/Publishable Key를 입력하세요');
+    logDiag('SDK', window.supabase?.createClient ? '로드됨' : '없음', 'cdn.jsdelivr.net 차단 여부 확인');
+    logDiag('연결 상태', connected ? 'SUBSCRIBED' : '미연결');
+    if (!configured || !db) return;
+    try { await timed('인증 세션', () => db.auth.getUser()); } catch (_) {}
+    try { await timed('공용 방 SELECT', () => db.from('xmas_rooms').select('id').eq('id',cfg.roomId).single()); } catch (_) {}
+    try { await timed('소원 SELECT', () => db.from('xmas_wishes').select('id').eq('room_id',cfg.roomId).limit(1)); } catch (_) {}
+    logDiag('Realtime', channel ? (connected ? '구독됨' : '구독 대기/실패') : '채널 없음', 'publication 및 Realtime 설정 확인');
+    logDiag('쓰기 정책', '미검사', '진단은 실제 소원 INSERT/DELETE를 수행하지 않습니다.');
+  }
+  $('room-diagnose').addEventListener('click', () => {if(!isAdmin)return;runDiagnostics().catch(e => logDiag('진단', '오류', describeError(e)));});
+  copyBtn.addEventListener('click', async () => {if(!isAdmin)return;
+    try { await navigator.clipboard.writeText(diagLines.join('\n')); copyBtn.textContent = '복사 완료'; }
+    catch (_) { copyBtn.textContent = '복사 실패 · 결과를 직접 선택하세요'; }
+  });
+  window.addEventListener('securitypolicyviolation', e => logDiag('CSP 차단', '실패', `${e.violatedDirective}: ${String(e.blockedURI).slice(0,100)}`));
+  // Presence publishes only a nickname and ephemeral random tab identifier.
+  const nicknameKey='xmas_public_nickname_v482';
+  const tabKey=(globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2));
+  const nameInput=$('room-nickname');
+  const savedName=(()=>{try{return localStorage.getItem(nicknameKey)||''}catch{return ''}})();
+  nameInput.value=savedName;
+  let joined=false;
+  let nickname='';
+  function normalizeName(value){return String(value||'').normalize('NFC').trim().replace(/\s+/g,' ')}
+  function validName(value){
+    if(typeof value!=='string'||value.length<2||value.length>12)return false;
+    if(!/^[\p{L}\p{N} _-]+$/u.test(value))return false;
+    if(/[\p{Cf}\p{Cc}\p{Cs}]/u.test(value)||/\d{5,}/.test(value))return false;
+    if(/(?:admin|administrator|moderator|staff|support|운영자|관리자|공식|고객센터|supabase)/iu.test(value))return false;
+    if(/(?:sex|fuck|shit|씨발|시발|병신|개새끼|ㅅㅂ|ㅂㅅ)/iu.test(value.replace(/[ _-]/g,'')))return false;
+    if(!/[\p{L}]/u.test(value))return false;
+    return true;
+  }
+  function autoName(){return ['별빛요정','눈꽃마법사','달빛순록','겨울별'][Math.floor(Math.random()*4)]+String(Math.floor(Math.random()*900)+100)}
+  const presenceChip=$('presence-chip'),presencePopover=$('presence-popover');
+  let presencePeople=[],presencePage=0,presenceLastCount=0,presenceLastNotice=0;
+  const setPresenceOpen=open=>{presencePopover.hidden=!open;presenceChip.setAttribute('aria-expanded',String(open));};
+  presenceChip.addEventListener('click',()=>setPresenceOpen(presencePopover.hidden));
+  $('presence-close').addEventListener('click',()=>setPresenceOpen(false));
+  $('presence-to-room').addEventListener('click',()=>{setPresenceOpen(false);toggle(true)});
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#presence-widget'))setPresenceOpen(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setPresenceOpen(false)});
+  function updatePresenceChip(){
+    const dot=$('presence-dot'),count=$('presence-count'),rotating=$('presence-rotating');
+    if(!configured){dot.textContent='🔴';count.textContent='오프라인';rotating.textContent='';return}
+    if(!connected){dot.textContent='🟡';count.textContent='연결 중';rotating.textContent='';return}
+    if(!joined){dot.textContent='✨';count.textContent='광장 입장';rotating.textContent='';return}
+    dot.textContent='🟢';count.textContent=`${presencePeople.length}명`;
+    const others=presencePeople.filter(x=>x.session!==tabKey);
+    if(!others.length){rotating.textContent='· 첫 번째 마법사예요!';return}
+    rotating.textContent='· '+others[presencePage%others.length].nickname;
+  }
+  setInterval(()=>{if(document.hidden)return;presencePage++;updatePresenceChip()},4000);
+  function renderPresence(){
+    const list=$('room-participants');list.replaceChildren();
+    const states=channel?.presenceState?.()||{};
+    const entries=Object.values(states).flat().filter(x=>x&&typeof x==='object'&&validName(x.nickname));
+    const unique=new Map();for(const e of entries)if(typeof e.session==='string'&&e.session.length<100)unique.set(e.session,e);
+    $('room-count').textContent=connected?String(unique.size):'0';
+    const names=[...unique.values()].sort((a,b)=>String(a.nickname).localeCompare(String(b.nickname),'ko'));
+    presencePeople=connected?names:[];
+    $('presence-summary').textContent=connected?(joined?`🟢 현재 ${names.length}명 접속 중`:'✨ 광장에 입장해 주세요.'):'🟡 연결을 기다리는 중';
+    if(joined&&names.length>presenceLastCount&&presenceLastCount>0&&Date.now()-presenceLastNotice>10000){
+      const newcomers=names.filter(x=>x.session!==tabKey);
+      if(newcomers.length){presenceLastNotice=Date.now();$('presence-summary').textContent=`✨ ${newcomers[newcomers.length-1].nickname}님이 광장에 도착했어요.`;}
+    }
+    presenceLastCount=names.length;
+    updatePresenceChip();
+    for(const e of names.slice(0,50)){
+      const li=document.createElement('li');li.textContent=(e.session===tabKey?'⭐ ':'❄️ ')+e.nickname+(e.session===tabKey?' (나)':'');list.append(li);
+    }
+    if(names.length>50){const li=document.createElement('li');li.textContent=`외 ${names.length-50}명`;list.append(li)}
+    if(!names.length){const li=document.createElement('li');li.textContent=joined?'참여자 정보를 기다리는 중':'광장 입장 후 표시됩니다.';list.append(li)}
+    if(connected)setPill(`🟢 크리스마스 광장 · ${unique.size}명`);
+    updateMembershipUI();
+  }
+  let membershipBusy=false;
+  const membershipState=$('room-membership-state'),leaveButton=$('room-leave'),joinButton=$('room-join');
+  function updateMembershipUI(){
+    const active=connected&&joined;
+    const loading=membershipBusy;
+    joinButton.disabled=loading;
+    nameInput.disabled=loading;
+    if(loading){joinButton.textContent='⏳ 처리 중...';membershipState.textContent='🟡 확인 중';}
+    else if(active){joinButton.textContent='✏️ 닉네임 변경';membershipState.textContent='🟢 광장 참여 중';}
+    else if(joined&&!connected){joinButton.textContent='⏳ 연결 대기 중';membershipState.textContent='🟡 연결을 기다리는 중';}
+    else{joinButton.textContent='✨ 광장 입장하기';membershipState.textContent=configured?(connected?'✨ 입장 전':'🟡 연결 중'):'🔴 오프라인';}
+    leaveButton.hidden=!joined;
+  }
+  $('room-leave-cancel').addEventListener('click',()=>{$('room-leave-confirm').hidden=true;leaveButton.focus()});
+  leaveButton.addEventListener('click',()=>{$('room-leave-confirm').hidden=false;$('room-leave-cancel').focus()});
+  async function joinSquare(){
+    if(membershipBusy)return;
+    if(!configured||!connected||!channel){setStatus('광장 연결 후 입장할 수 있습니다.');updateMembershipUI();return;}
+    let next=normalizeName(nameInput.value);if(!next)next=autoName();
+    if(!validName(next)){$('room-name-error').textContent='2~12자의 안전한 닉네임을 입력해 주세요.';return;}
+    $('room-name-error').textContent='';
+    membershipBusy=true;updateMembershipUI();
+    try{
+      const check=await db.rpc('xmas_validate_nickname',{p_name:next});
+      if(check.error)throw new Error('서버 닉네임 검증을 사용할 수 없습니다. SQL 설정을 확인해 주세요.');
+      if(check.data!==true)throw new Error('서버 안전 규칙에 맞지 않는 닉네임입니다.');
+      const result=await channel.track({nickname:next,session:tabKey});
+      if(result!=='ok')throw new Error('광장 Presence 등록 실패');
+      nickname=next;nameInput.value=next;joined=true;
+      try{localStorage.setItem(nicknameKey,next)}catch{}
+      setStatus(`${nickname} 님, 광장에 오신 것을 환영합니다.`);
+      $('room-leave-confirm').hidden=true;
+    }catch(e){showError(e)}
+    finally{membershipBusy=false;renderPresence();updateMembershipUI();}
+  }
+  joinButton.addEventListener('click',()=>joinSquare().catch(showError));
+  nameInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();joinSquare().catch(showError)}});
+  $('room-leave-yes').addEventListener('click',async()=>{
+    if(membershipBusy)return;
+    membershipBusy=true;updateMembershipUI();
+    try{
+      if(channel){const result=await channel.untrack();if(result!=='ok')throw new Error('광장 나가기 실패');}
+      joined=false;nickname='';
+      $('room-leave-confirm').hidden=true;
+      setStatus('광장에서 나왔습니다. 등록한 소원은 유지됩니다.');
+    }catch(e){showError(e)}
+    finally{membershipBusy=false;renderPresence();updateMembershipUI();}
+  });
+  const configured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(cfg.url) && !cfg.url.includes('YOUR_') && cfg.publishableKey.length > 20 && !cfg.publishableKey.includes('YOUR_');
+
+  updateMembershipUI();
+  if (!configured) { logDiag('프로젝트 설정','미설정','URL과 Publishable Key를 입력하세요.'); setStatus('오프라인 모드 · Supabase URL과 Publishable Key를 입력하면 연결됩니다.'); }
+  const knownLocal = new Map((window.christmasWishes?.getSnapshot() || []).map(w=>[w.id,w]));
+  const pending = new Set();
+  async function refreshWishes() {
+    if (!db || !user) return;
+    const {data,error} = await db.from('xmas_wishes').select('id,user_id,client_id,content,seal_color,created_at')
+      .eq('room_id',cfg.roomId).order('created_at',{ascending:false}).limit(30);
+    if(error) throw error;
+    window.christmasPublicLetters?.setWishes(data);
+    list.replaceChildren();
+    if(!data.length){const li=document.createElement('li');li.textContent='아직 공용 소원이 없습니다.';list.append(li);return;}
+    for(const w of data){
+      const li=document.createElement('li');
+      li.textContent = '✉ '+w.content+' ';
+      if(w.user_id===user.id){
+        const del=document.createElement('button');del.type='button';del.textContent='삭제';del.setAttribute('aria-label','공용 소원 삭제');
+        del.addEventListener('click',async()=>{const {error}=await db.from('xmas_wishes').delete().eq('id',w.id).eq('user_id',user.id);if(error)showError(error);else refreshWishes().catch(showError);});
+        li.append(del);
+      }
+      list.append(li);
+    }
+  }
+  async function syncFinale(row) {
+    if (!row || !row.finale_started_at || !row.finale_ends_at) return;
+    const startedAt=Date.parse(row.finale_started_at),endsAt=Date.parse(row.finale_ends_at);
+    if(!Number.isFinite(startedAt)||!Number.isFinite(endsAt)||endsAt<=Date.now())return;
+    if(lastRoomStartedAt===startedAt)return;
+    lastRoomStartedAt=startedAt;
+    window.christmasWorld?.syncFinaleState({startedAt,endsAt});
+  }
+  async function refreshRoom(){
+    const {data,error}=await db.from('xmas_rooms').select('finale_started_at,finale_ends_at').eq('id',cfg.roomId).single();
+    if(error)throw error;
+    await syncFinale(data);
+  }
+  async function startRoomFinale(){
+    if(!connected){setStatus('연결 후 이용할 수 있습니다.');return;}
+    const {data,error}=await db.rpc('xmas_start_finale');
+    if(error){showError(error);return;}
+    await syncFinale(data);
+  }
+  $('room-finale').addEventListener('click',startRoomFinale);
+  $('room-refresh').addEventListener('click',()=>Promise.all([refreshRoom(),refreshWishes()]).catch(showError));
+  // Prevent local-only finale when online; authoritative start is the atomic RPC.
+  document.getElementById('btn-finale').addEventListener('click',e=>{
+    if(!connected)return;
+    e.stopImmediatePropagation();e.preventDefault();startRoomFinale();
+  },true);
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden && connected)Promise.all([refreshRoom(),refreshWishes()]).catch(showError);
+  });
+  window.addEventListener('christmas:wishes-changed',async e=>{
+    if(!connected)return;
+    const current = new Map((e.detail?.wishes || []).map(w=>[w.id,w]));
+    const added = [...current.values()].filter(w=>!knownLocal.has(w.id));
+    const removed = [...knownLocal.keys()].filter(id=>!current.has(id));
+    // Record state before network calls so repeated UI events do not duplicate requests.
+    knownLocal.clear();for(const [id,w] of current)knownLocal.set(id,w);
+    for(const w of added){
+      if(!w.id || pending.has(w.id))continue;
+      pending.add(w.id);
+      const {error}=await db.from('xmas_wishes').insert({room_id:cfg.roomId,user_id:user.id,client_id:w.id,content:w.text,seal_color:w.sealCol});
+      pending.delete(w.id);
+      if(error)showError(error);
+    }
+    for(const id of removed){
+      const {error}=await db.from('xmas_wishes').delete().eq('room_id',cfg.roomId).eq('user_id',user.id).eq('client_id',id);
+      if(error)showError(error);
+    }
+    refreshWishes().catch(showError);
+  });
+  async function connect(){
+    if(!window.supabase?.createClient)throw new Error('Supabase SDK를 불러오지 못했습니다.');
+    logDiag('SDK','로드됨');
+    db=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}});
+    let result=await db.auth.getUser();
+    if(!result.data?.user){const signed=await db.auth.signInAnonymously();if(signed.error)throw signed.error;result=await db.auth.getUser();}
+    if(result.error)throw result.error;
+    user=result.data.user;
+    try{
+      const adminCheck=await db.rpc('xmas_is_admin');
+      isAdmin=!adminCheck.error&&adminCheck.data===true;
+    }catch(_){isAdmin=false}
+    $('room-diagnose').hidden=!isAdmin;$('room-diagnose').disabled=!isAdmin;
+    copyBtn.hidden=!isAdmin;copyBtn.disabled=!isAdmin;
+
+    if(!user)throw new Error('익명 인증을 활성화해 주세요.');
+    logDiag('익명 인증','정상');
+    channel=db.channel('xmas-square-48',{config:{presence:{key:tabKey}}})
+      .on('presence',{event:'sync'},()=>{
+        renderPresence();
+      })
+      .on('postgres_changes',{event:'*',schema:'public',table:'xmas_wishes',filter:`room_id=eq.${cfg.roomId}`},()=>refreshWishes().catch(showError))
+      .on('postgres_changes',{event:'UPDATE',schema:'public',table:'xmas_rooms',filter:`id=eq.${cfg.roomId}`},p=>syncFinale(p.new))
+      .subscribe(async state=>{
+        if(state==='SUBSCRIBED'){
+          connected=true;logDiag('Realtime','SUBSCRIBED');setStatus('실시간 연결됨 · 소원은 모든 참여자에게 공개됩니다.');setPill('🏠 공용 광장 · 온라인');
+          if(joined){const check=await db.rpc('xmas_validate_nickname',{p_name:nickname});if(!check.error&&check.data===true)await channel.track({nickname,session:tabKey});else{joined=false;setStatus('닉네임 서버 검증 실패 · 다시 입장해 주세요.')}}
+          renderPresence();
+          Promise.all([refreshRoom(),refreshWishes()]).catch(showError);
+        } else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
+          connected=false;renderPresence();logDiag('Realtime',state);setPill('🏠 공용 광장 · 재연결 중');setStatus('실시간 연결이 끊겼습니다.');
+        }
+      });
+  }
+  updatePresenceChip();
+  // Load SDK only after configuration. A missing CDN never breaks the original wallpaper.
+  const script=document.createElement('script');
+  script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+  script.onload=()=>connect().catch(showError);
+  script.onerror=()=>{ logDiag('SDK','로드 실패','CDN 네트워크 또는 CSP 차단'); setStatus('SDK 로드 실패 · 네트워크와 CSP를 확인해 주세요.'); };
+  setTimeout(()=>{if(!window.supabase?.createClient)logDiag('SDK','10초 내 로드되지 않음','CDN 주소, CSP, 네트워크 확인');},10000);
+  if(configured) document.head.append(script);
 })();
 </script>
 </body>
