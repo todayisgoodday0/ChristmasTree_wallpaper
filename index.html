@@ -3503,113 +3503,163 @@ function applyTreeShape(mode) {
   }
 
   function drawWishRibbonsAndAscension(cosR, sinR, t) {
-    // 2분 전 ~ 자정 직전: 소원 리본은 그대로 유지하고 4대 수호 전령이 상공을 천천히 호위
-    const guardActive = (currentSecLeft <= 120 && currentSecLeft > 0 && finaleTimer <= 0);
-    if (guardActive) {
-      if (!lastGuardActive || guardShowT < 0) guardShowT = 0;
-      lastGuardActive = true;
-      guardShowT += 0.016; // 프레임 안정 증가 (진입~안착 연출)
-      const isPort = W < H;
-      const gSc = isPort ? 0.78 : 0.94;
-      const groundY = H * (isPort ? 0.77 : 0.79);
-      const easeOut = p => 1 - Math.pow(1 - Math.max(0, Math.min(1, p)), 3);
-      const easeIO = p => { const c = Math.max(0, Math.min(1, p)); return c * c * (3 - 2 * c); };
+    const countdownActive = (currentSecLeft <= 300 && currentSecLeft > 0 && finaleTimer <= 0);
+    if (!countdownActive) return;
 
-      // 트리의 실제 3D 투영 착지(거치) 좌표 계산
-      const pLion = projRaw(-maxR * 0.56, treeH * 0.28, 36, cosR, sinR);
-      const pSnake = projRaw(-maxR * 0.34, -treeH * 0.08, 42, cosR, sinR);
-      const pEagle = projRaw(maxR * 0.26, -treeH * 0.34, 24, cosR, sinR);
-      const pBadger = projRaw(maxR * 0.54, treeH * 0.32, 34, cosR, sinR);
+    const easeIO = p => { p = Math.max(0, Math.min(1, p)); return p * p * (3 - 2 * p); };
+    const isPort = W < H;
+    const gSc = isPort ? 0.42 : 0.50;
+    const groundY = H * (isPort ? 0.77 : 0.79);
+    const railR = 132 * getStageSpread();
+    const starTarget = projRaw(0, shapeIdx === 3 ? -treeH / 2 - 42 : (shapeIdx === 1 ? -treeH * 0.67 - 18 : (shapeIdx === 0 ? -treeH * 0.45 - 38 : -treeH / 2 - 18)), 0, cosR, sinR);
 
-      // 1) 사자(그리핀도르): 왼쪽 눈밭을 걸어와 트리 발치에서 사선 포물선으로 힘차게 도약 안착
-      {
-        const p = Math.min(1, Math.max(0, (guardShowT - 0.2) / 7.2));
-        const perched = p >= 1;
-        const launchX = pLion.x - (isPort ? 85 : 145);
-        let lx = pLion.x, ly = pLion.y, ltilt = 0;
-        if (!perched) {
-          if (p < 0.62) {
-            const u = easeIO(p / 0.62);
-            lx = -W * 0.12 + (launchX + W * 0.12) * u;
-            ly = groundY;
-          } else {
-            const u = easeIO((p - 0.62) / 0.38);
-            const arcH = Math.max(52, Math.abs(groundY - pLion.y) * 0.45);
-            lx = launchX + (pLion.x - launchX) * u;
-            ly = groundY + (pLion.y - groundY) * u - Math.sin(u * Math.PI) * arcH;
-            ltilt = -Math.sin(u * Math.PI) * 0.36;
-          }
-        }
-        drawMagicalCreature(lx, ly, gSc * (perched ? Math.max(0.75, pLion.sc * 0.92) : 1.0), 1, t, '#AE0001', { perched, tilt: ltilt });
+    // 300~181초: 봉인 실링은 기존 마법 서신 결속과 함께 트리 주변에서 맥박
+    if (currentSecLeft > 180) {
+      const sealP = easeIO((300 - currentSecLeft) / 120);
+      const sealDefs = [
+        { col: '#AE0001', ang: 0.10, y: -treeH * 0.20 },
+        { col: '#EEBA35', ang: 1.67, y:  treeH * 0.12 },
+        { col: '#2A623D', ang: 3.24, y:  treeH * 0.02 },
+        { col: '#223164', ang: 4.81, y: -treeH * 0.34 }
+      ];
+      sealDefs.forEach((d, idx) => {
+        const ang = d.ang - t * 0.08;
+        const p = projRaw(Math.cos(ang) * maxR * 0.78, d.y, Math.sin(ang) * maxR * 0.78, cosR, sinR);
+        const pulse = 1 + Math.sin(t * 1.8 + idx) * 0.10;
+        ctx.save();
+        ctx.globalAlpha = 0.40 + sealP * 0.42;
+        ctx.drawImage(getGlowSprite(d.col), p.x - 18 * pulse, p.y - 18 * pulse, 36 * pulse, 36 * pulse);
+        ctx.fillStyle = d.col;
+        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(5, 8 * p.sc), 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+      wishList.forEach(w => { w.hitBox = null; });
+      return;
+    }
+
+    // 180~121초: 봉인에서 깨어나는 전령의 자유 놀이
+    if (currentSecLeft <= 180 && currentSecLeft > 120) {
+      const wakeP = easeIO((180 - currentSecLeft) / 60);
+
+      // 사자: 기차를 쫓아 눈밭을 뛰어다님
+      const lionTrain = projRaw(Math.cos(trainAngle) * railR, treeH / 2 + 40, Math.sin(trainAngle) * railR, cosR, sinR);
+      const lionChase = Math.sin(t * 1.35);
+      const lionX = lionTrain.x + lionChase * (isPort ? 34 : 52);
+      const lionY = lionTrain.y - 24 - Math.abs(lionChase) * 18;
+      drawMagicalCreature(lionX, lionY, gSc * (0.80 + wakeP * 0.20), lionChase >= 0 ? 1 : -1, t, '#AE0001', { perched: false, tilt: -Math.abs(lionChase) * 0.10 });
+
+      // 오소리: 오른쪽 선물 옆 눈밭을 파고 선물을 발견
+      const giftRef = landedGifts.length > 0 ? landedGifts[landedGifts.length - 1] : null;
+      const badgerBase = giftRef ? projRaw(giftRef.x - 22, H * 0.79, 0, cosR, sinR) : projRaw(maxR * 0.54, treeH * 0.32, 34, cosR, sinR);
+      const digCycle = (Math.sin(t * 1.55) + 1) * 0.5;
+      const badgerX = badgerBase.x + (digCycle - 0.5) * 18;
+      const badgerY = badgerBase.y + (digCycle > 0.82 ? 7 : 0);
+      drawMagicalCreature(badgerX, badgerY, gSc * 0.92, -1, t + 1.4, '#EEBA35', { perched: false });
+      if (digCycle > 0.82 && cursorDust.length < 180) {
+        cursorDust.push({ x: badgerX - 8, y: badgerY + 8, vx: -8, vy: -12, al: 0.72, sz: 3.0, col: '#e2e8f0' });
       }
-      // 2) 오소리(후플푸프): 오른쪽 눈밭을 걸어와 완만한 사선 곡선으로 트리에 등반 안착
-      {
-        const p = Math.min(1, Math.max(0, (guardShowT - 1.0) / 7.8));
-        const perched = p >= 1;
-        const launchX = pBadger.x + (isPort ? 75 : 120);
-        let bx = pBadger.x, by = pBadger.y, btilt = 0;
-        if (!perched) {
-          if (p < 0.65) {
-            const u = easeIO(p / 0.65);
-            bx = W * 1.12 + (launchX - W * 1.12) * u;
-            by = groundY + 4;
-          } else {
-            const u = easeIO((p - 0.65) / 0.35);
-            bx = launchX + (pBadger.x - launchX) * u + Math.sin(u * Math.PI) * 20;
-            by = groundY + 4 + (pBadger.y - (groundY + 4)) * u;
-            btilt = -0.26 * Math.sin(u * Math.PI);
-          }
-        }
-        drawMagicalCreature(bx, by, gSc * (perched ? Math.max(0.72, pBadger.sc * 0.88) : 0.94), -1, t + 1.4, '#EEBA35', { perched, tilt: btilt });
+
+      // 뱀: 기차 객차를 타고 기차와 함께 이동
+      const snakeTrainAng = trainAngle - 0.45;
+      const snakeTrain = projRaw(Math.cos(snakeTrainAng) * railR, treeH / 2 + 36, Math.sin(snakeTrainAng) * railR, cosR, sinR);
+      const snakeDir = projRaw(Math.cos(snakeTrainAng + 0.05) * railR, treeH / 2 + 36, Math.sin(snakeTrainAng + 0.05) * railR, cosR, sinR).x >= snakeTrain.x ? 1 : -1;
+      drawMagicalCreature(snakeTrain.x + Math.sin(t * 2) * 4, snakeTrain.y - 22, gSc * 0.88, snakeDir, t + 2.6, '#2A623D', { perched: false, crawling: false, tilt: Math.sin(t * 2) * 0.08 });
+
+      // 독수리: 트리 상단 별 주변을 넓게 활공
+      const eagleAng = -t * 0.55 + 1.2;
+      const eagleR = isPort ? 82 : 118;
+      const eagleX = starTarget.x + Math.cos(eagleAng) * eagleR;
+      const eagleY = starTarget.y - 24 + Math.sin(eagleAng) * 46;
+      const eagleDir = Math.cos(eagleAng + 0.02) >= 0 ? 1 : -1;
+      drawMagicalCreature(eagleX, eagleY, gSc * 0.94, eagleDir, t + 0.8, '#223164', { perched: false, flaring: true });
+      wishList.forEach(w => { w.hitBox = null; });
+      return;
+    }
+
+    // 120~11초: 기차·트리·선물과 직접 연결된 공전 단계
+    if (currentSecLeft <= 120 && currentSecLeft > 10) {
+      const orbitP = easeIO((120 - currentSecLeft) / 110);
+      const shrinkP = easeIO((30 - currentSecLeft) / 20);
+      const orbitAngle = t * (0.18 + orbitP * 0.12);
+      const orbitR = maxR * (0.56 - shrinkP * 0.26);
+
+      // 사자와 기차는 같은 속도로 눈밭을 돕니다
+      const lionTrain = projRaw(Math.cos(trainAngle) * railR, treeH / 2 + 40, Math.sin(trainAngle) * railR, cosR, sinR);
+      const lionChase = Math.sin(t * 1.15);
+      drawMagicalCreature(lionTrain.x + lionChase * 42, lionTrain.y - 20 - Math.abs(lionChase) * 14, gSc * 0.90, lionChase >= 0 ? 1 : -1, t, '#AE0001', { perched: false, tilt: -Math.abs(lionChase) * 0.08 });
+
+      // 오소리는 트리 앞 선물 위치를 중심으로 파기
+      const badgerAngle = -0.55 + orbitAngle;
+      const badger = projRaw(Math.cos(badgerAngle) * orbitR, treeH * 0.18, Math.sin(badgerAngle) * orbitR, cosR, sinR);
+      const digging = (Math.sin(t * 1.8) + 1) * 0.5;
+      drawMagicalCreature(badger.x, badger.y + (digging > 0.78 ? 6 : 0), gSc * 0.88, -1, t + 1.4, '#EEBA35', { perched: false });
+
+      // 뱀은 기차의 맨 뒤 객차를 감아 탑니다
+      const snakeTrainAng = trainAngle - 0.45;
+      const snakeTrain = projRaw(Math.cos(snakeTrainAng) * railR, treeH / 2 + 36, Math.sin(snakeTrainAng) * railR, cosR, sinR);
+      drawMagicalCreature(snakeTrain.x + Math.sin(t * 1.8) * 5, snakeTrain.y - 20, gSc * 0.86, 1, t + 2.6, '#2A623D', { perched: false, crawling: false, tilt: Math.sin(t * 1.8) * 0.07 });
+
+      // 독수리는 별 주변을 활공하다 30초 전부터 별을 향해 내려갑니다
+      const eagleAng = -t * 0.58;
+      const eagleR = isPort ? 74 : 108;
+      let eagleX = starTarget.x + Math.cos(eagleAng) * eagleR;
+      let eagleY = starTarget.y - 28 + Math.sin(eagleAng) * 38;
+      if (shrinkP > 0.35) {
+        eagleX += (starTarget.x - eagleX) * shrinkP;
+        eagleY += (starTarget.y - eagleY) * shrinkP;
       }
-      // 3) 뱀(슬리데린): 오른쪽 하단 눈밭을 기어온 뒤 트리 둘레를 넓게 감아오르며 안착
-      {
-        const p = Math.min(1, Math.max(0, (guardShowT - 1.8) / 8.5));
-        const perched = p >= 1;
-        let sx = pSnake.x, sy = pSnake.y, sdir = -1, stilt = 0, sCrawl = false;
-        if (!perched) {
-          if (p < 0.48) {
-            const u = easeIO(p / 0.48);
-            const baseX = W * 0.5 + (pSnake.x - W * 0.5) * 0.35;
-            sx = W * 1.10 + (baseX - W * 1.10) * u;
-            sy = groundY + Math.sin(u * Math.PI * 5) * 4;
-            sdir = -1; sCrawl = true;
-          } else {
-            const u = easeIO((p - 0.48) / 0.52);
-            const startX = W * 0.5 + (pSnake.x - W * 0.5) * 0.35;
-            const amp = (isPort ? 44 : 68) * (1 - u * 0.45);
-            sx = startX + (pSnake.x - startX) * u + Math.sin(u * Math.PI * 2.5) * amp;
-            sy = groundY + (pSnake.y - groundY) * u;
-            sdir = Math.cos(u * Math.PI * 2.5) >= 0 ? 1 : -1;
-            stilt = -0.35;
-          }
-        }
-        drawMagicalCreature(sx, sy, gSc * (perched ? Math.max(0.72, pSnake.sc * 0.9) : 0.92), sdir, t + 2.6, '#2A623D', { perched, crawling: sCrawl, tilt: stilt });
-      }
-      // 4) 독수리(래번클로): 화면 왼쪽 상공 밖에서 길게 활공하며 날아와 상단 가지에 부드럽게 착지
-      {
-        const p = Math.min(1, Math.max(0, (guardShowT - 0.4) / 9.2));
-        const perched = p >= 1;
-        const flaring = !perched && p > 0.80;
-        let ex = pEagle.x, ey = pEagle.y, edir = 1;
-        if (!perched) {
-          const e = easeIO(p);
-          const x0 = -W * 0.14, y0 = H * (isPort ? 0.14 : 0.16);
-          const cx1 = W * 0.62, cy1 = H * 0.08;
-          const cx2 = W * 0.82, cy2 = H * 0.24;
-          const inv = 1 - e;
-          ex = inv*inv*inv*x0 + 3*inv*inv*e*cx1 + 3*inv*e*e*cx2 + e*e*e*pEagle.x;
-          ey = inv*inv*inv*y0 + 3*inv*inv*e*cy1 + 3*inv*e*e*cy2 + e*e*e*pEagle.y;
-          const eN = easeIO(Math.min(1, p + 0.02));
-          const invN = 1 - eN;
-          const exN = invN*invN*invN*x0 + 3*invN*invN*eN*cx1 + 3*invN*eN*eN*cx2 + eN*eN*eN*pEagle.x;
-          edir = exN >= ex ? 1 : -1;
-        }
-        drawMagicalCreature(ex, ey, gSc * (perched ? Math.max(0.80, pEagle.sc * 0.96) : 1.18), edir, t + 0.8, '#223164', { perched, flaring });
-      }
-    } else {
-      lastGuardActive = false;
-      guardShowT = -1;
+      drawMagicalCreature(eagleX, eagleY, gSc * 0.92, Math.cos(eagleAng) >= 0 ? 1 : -1, t + 0.8, '#223164', { perched: false, flaring: true });
+      wishList.forEach(w => { w.hitBox = null; });
+      return;
+    }
+
+    // 10~2초: 기차와 땅 활동을 멈추고 빛 정령으로 수렴
+    if (currentSecLeft <= 10 && currentSecLeft > 2) {
+      const fusionP = easeIO((10 - currentSecLeft) / 8);
+      const ang = t * 0.42;
+      const r = maxR * (0.30 - fusionP * 0.20);
+      const defs = [
+        { col: '#AE0001', ang: ang + 0.10, dir: 1 },
+        { col: '#EEBA35', ang: ang + 1.67, dir: -1 },
+        { col: '#2A623D', ang: ang + 3.24, dir: -1 },
+        { col: '#223164', ang: ang + 4.81, dir: 1 }
+      ];
+      defs.forEach((d, idx) => {
+        const gx = starTarget.x + Math.cos(d.ang) * r;
+        const gy = starTarget.y + Math.sin(d.ang) * r;
+        ctx.save();
+        ctx.globalAlpha = 1 - fusionP * 0.62;
+        ctx.drawImage(getGlowSprite(d.col), gx - 30, gy - 30, 60, 60);
+        ctx.drawImage(getStarSprite(d.col), gx - 10, gy - 10, 20, 20);
+        ctx.restore();
+      });
+      wishList.forEach(w => { w.hitBox = null; });
+      return;
+    }
+
+    // 2~0초: 주변 사물과 전령 활동을 완전히 멈추고 하나의 별로 합체
+    if (currentSecLeft <= 2 && currentSecLeft > 0) {
+      const mergeP = easeIO((2 - currentSecLeft) / 2);
+      const defs = [
+        { col: '#AE0001', ang: 0.10 },
+        { col: '#EEBA35', ang: 1.67 },
+        { col: '#2A623D', ang: 3.24 },
+        { col: '#223164', ang: 4.81 }
+      ];
+      defs.forEach((d, idx) => {
+        const startR = maxR * 0.10;
+        const sx = starTarget.x + Math.cos(d.ang + t * 0.38) * startR;
+        const sy = starTarget.y + Math.sin(d.ang + t * 0.38) * startR;
+        const gx = sx + (starTarget.x - sx) * mergeP;
+        const gy = sy + (starTarget.y - sy) * mergeP;
+        ctx.save();
+        ctx.globalAlpha = 1 - mergeP * 0.78;
+        ctx.drawImage(getGlowSprite(d.col), gx - (34 - mergeP * 18), gy - (34 - mergeP * 18), 68 - mergeP * 36, 68 - mergeP * 36);
+        ctx.drawImage(getStarSprite(d.col), gx - 10, gy - 10, 20, 20);
+        ctx.restore();
+      });
+      wishList.forEach(w => { w.hitBox = null; });
+      return;
     }
 
     const elapsed = finaleTimer > 0 ? (FINALE_DURATION - finaleTimer) : -1;
