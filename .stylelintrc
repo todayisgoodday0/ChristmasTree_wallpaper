@@ -1,0 +1,10 @@
+{
+  "ignoreFiles": ["dist/**", "node_modules/**", "public/**"],
+  "rules": {
+    "color-no-invalid-hex": true,
+    "block-no-empty": true,
+    "declaration-block-no-duplicate-properties": true,
+    "selector-pseudo-element-no-unknown": true,
+    "property-no-unknown": true
+  }
+}

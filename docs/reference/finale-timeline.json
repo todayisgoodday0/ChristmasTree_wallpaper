@@ -1,0 +1,223 @@
+{
+  "version": "Refactor-v2",
+  "title": "3D Christmas Living World — Reference Finale Timeline (Synchronized with Runtime)",
+  "note": "런타임 참조용 정적 문서(docs/reference/finale-timeline.json). 실제 실행 스케줄은 src/coreUtils.ts(resolveCurrentActNumber, resolveFinalePhaseInfo) 및 src/world.js가 담당합니다.",
+  "hiddenShift": 20.0,
+  "hiddenShiftRationale": "히든 피날레(총 328초)는 12별자리(열두 별, 54초) 단독 상영이 추가되기 때문에 사용자 마법 서신이 충분히 상영되도록 3막을 40초에서 60초(+20초)로 확장했습니다. 이로 인해 열두 별·4막·호흡·5막·6막·커튼콜·에필로그 시작 시각이 모두 일반 피날레(308초) 대비 +20초 이동합니다.",
+  "paletteMode": "festival-unified",
+  "useDefaultWishBlessings": false,
+  "hiddenLayoutPlan": "B",
+  "constellationNamesKo": {
+    "dawn": "새벽",
+    "dew": "이슬",
+    "mist": "안개",
+    "lake": "호수",
+    "wave": "파도",
+    "wind": "바람",
+    "tree": "나무",
+    "hill": "언덕",
+    "cloud": "구름",
+    "sky": "하늘",
+    "sunset": "노을",
+    "comet": "혜성"
+  },
+  "signatureCombos": [
+    { "id": "crown", "name": "왕관의 정석", "parts": ["chrys", "pistil", "spawnNishikiKamuro"], "staggerSec": [0.0, 0.2, 0.45] },
+    { "id": "mirrorWaltz", "name": "거울의 왈츠", "parts": ["spawnSeoulDecalcomania", "saturn"], "staggerSec": [0.0, 0.35] },
+    { "id": "pipeOrgan", "name": "성당의 파이프오르간", "parts": ["spawnSeoulNiagaraCurtain", "spawnDoubleVFanSweep", "crossette"], "staggerSec": [0.0, 0.38, 0.68] },
+    { "id": "wishEcho", "name": "소원의 메아리", "parts": ["ghost_ring", "willow", "half_and_half"], "staggerSec": [0.0, 0.35, 3.15] },
+    { "id": "phoenixRise", "name": "불새의 날갯짓", "parts": ["spawnNagaokaPhoenixPanorama", "brocade", "palm"], "staggerSec": [0.0, 0.32, 0.62] }
+  ],
+  "timelines": {
+    "preShow": {
+      "id": "preShow",
+      "name": "기본 피날레 (전야제 · Pre-Show)",
+      "range": [-300.0, 0.0],
+      "duration": 300.0,
+      "summary": "자정 5분 전부터 눈을 채우고 친구들이 광장에 모이며, 오너먼트 박동·썰매 선물 투하·10층 점등과 정적으로 본 공연을 엽니다.",
+      "cues": [
+        { "at": -300, "end": -180, "label": "전야제 개막 · 봉인 스파클러", "accent": "#f59e0b", "detail": "눈 적설 시작, 4방향 왁스 스파클러 및 친구들 광장 집결" },
+        { "at": -180, "end": -120, "label": "개막 신호 · 4방향 모란불", "accent": "#f43f5e", "detail": "전령 깨어남 & 4방향 피오니 신호탄 발사" },
+        { "at": -120, "end": -60, "label": "황금 링 · 별 공명", "accent": "#fde68a", "detail": "기차·트리 공전 시작, 꼭대기 별 황금 펄스 링 확장" },
+        { "at": -60, "end": -30, "label": "공명 파동 · 에너지 수렴", "accent": "#38bdf8", "detail": "소원 리본 빛줄기 수렴 & 눈사람·친구들 기대 점프" },
+        { "at": -30, "end": -13, "label": "심장 박동 브릿지 (2초 펄스)", "accent": "#f472b6", "detail": "2초마다 별빛 펄스 링 + 저음 차임 + 적설 가속" },
+        { "at": -20, "end": -13, "label": "썰매 사전 예고 · 낙하산 선물", "accent": "#fb7185", "detail": "선택된 썰매가 반짝이 꼬리와 함께 선물 1개 투하" },
+        { "at": -13, "end": -4, "label": "트리 10층 순차 점등", "accent": "#10b981", "detail": "층별 상승 차임 + 친구들 머리 위 음표(♪) & 하트 팝" },
+        { "at": -10, "end": -3, "label": "10초 카운트다운 · 오너먼트 박동", "accent": "#fb923c", "detail": "트리 오너먼트 박자 바운스 & 판타지 벨 카운트다운" },
+        { "at": -3, "end": 0, "label": "호흡과 정적 (Breath)", "accent": "#e2e8f0", "detail": "모든 친구들이 별을 올려다보며 멈춘 뒤 T-0s 정적 & 햅틱" }
+      ]
+    },
+    "grandFinale": {
+      "id": "grandFinale",
+      "name": "그랜드 피날레 (Grand Finale · 공용)",
+      "range": [0.0, 308.0],
+      "duration": 308.0,
+      "summary": "트리를 웅장하게 유지한 채 시차 큐 시트와 5대 시그니처 불꽃 콤보, 기차·썰매·친구들 리액션으로 308초간 펼쳐지는 공개 피날레입니다.",
+      "cues": [
+        { "at": 0.0, "end": 5.0, "label": "오프닝 · 삼척옥 상승 & 모자 팝", "accent": "#fde68a", "detail": "로켓 추적 틸트업, 3.6s 폭발 애프터글로우 & 눈사람 모자 팝" },
+        { "at": 5.0, "end": 30.0, "label": "1막 · 점등 (성당 파이프오르간)", "accent": "#f43f5e", "detail": "시차 큐 시트: 나이아가라 → V-팬 → 크로셋 & 거울의 왈츠" },
+        { "at": 30.0, "end": 120.0, "label": "2막 · 불꽃 (컬러 기차 & 콤보)", "accent": "#38bdf8", "detail": "막별 팔레트 3중 콤보 & 기차 컬러 증기·미니 불꽃 (118~120s 하늘 비움)" },
+        { "at": 120.0, "end": 185.0, "label": "3막 · 소원 (스파클러 배웅)", "accent": "#a78bfa", "detail": "로우앵글 프레이밍 · 사용자 마법 서신 & 친구들 손 스파클러 응원" },
+        { "at": 185.0, "end": 253.8, "label": "4막 · 환호 (썰매×기차 퍼레이드)", "accent": "#10b981", "detail": "185s 즉시 재개! 데칼코마니·V-팬, 232s 썰매×기차 퍼레이드 & 선물 투하" },
+        { "at": 253.8, "end": 255.0, "label": "호흡 브릿지 (Breath)", "accent": "#e2e8f0", "detail": "피닉스 직전 1.2초 정적으로 5막 대폭발 대비 극대화" },
+        { "at": 255.0, "end": 290.0, "label": "5막 · 절정 (피닉스 & 포토 4단)", "accent": "#fb923c", "detail": "카메라 줌아웃 개방 + 255s 피닉스 + 282s/286.2s 시차 4단 클라이맥스" },
+        { "at": 290.0, "end": 308.0, "label": "6막 · 온기 (졸린 기차 & 작별 인사)", "accent": "#fef3c7", "detail": "기차 감속, 금가루 눈꽃, 친구들 손 흔들기 & 'Merry Christmas'" }
+      ]
+    },
+    "hiddenFinale": {
+      "id": "hiddenFinale",
+      "name": "히든 피날레 (Hidden · B안 커튼콜, +20s 적용)",
+      "range": [0.0, 328.0],
+      "duration": 328.0,
+      "summary": "비밀 해금(rtpUnlocked) 및 로컬 미리보기 시 발동하며, 히든 3막 확장(+20s: 40s→60s)으로 총 328초간 12시어 상영 및 B안 합동 커튼콜을 펼칩니다.",
+      "cues": [
+        { "at": 0.0, "end": 5.0, "label": "오프닝 · 삼척옥 상승 & 모자 팝", "accent": "#fde68a", "detail": "공개 피날레와 동일한 웅장 틸트업 오프닝" },
+        { "at": 5.0, "end": 30.0, "label": "1막 · 점등", "accent": "#f43f5e", "detail": "성당 파이프오르간 & 거울의 왈츠 시차 콤보" },
+        { "at": 30.0, "end": 120.0, "label": "2막 · 불꽃", "accent": "#38bdf8", "detail": "4단 콤보 교차 & 기차 컬러 증기 (118~120s 하늘 비움)" },
+        { "at": 120.0, "end": 180.0, "label": "3막 · 소원 (히든 확장 +20초)", "accent": "#a78bfa", "detail": "기존 40초에서 60초(+20s)로 확장해 사용자 서신 읽기 시간과 연출 여유 확보" },
+        { "at": 180.0, "end": 234.0, "label": "시어 · 12별자리 단독 (이름+카메오)", "accent": "#60a5fa", "detail": "4.5s씩 12개 시어(160+20 ~ 214+20s), 아래 한글 이름 표기 & 마법 생물 꼬마 행렬" },
+        { "at": 234.0, "end": 273.8, "label": "4막 · 환호 (기적+낙하산 3개)", "accent": "#10b981", "detail": "214+20s 덕킹 해제 + 기차 기적 + 친구들 일제 점프 + 황금 선물 3개 투하" },
+        { "at": 273.8, "end": 275.0, "label": "호흡 브릿지 (Breath)", "accent": "#e2e8f0", "detail": "253.8+20 ~ 255.0+20s 피닉스 직전 1.2초 정적" },
+        { "at": 275.0, "end": 310.0, "label": "5막 · 절정 (피닉스 & 4단 2연타)", "accent": "#fb923c", "detail": "255+20 ~ 290+20s 카메라 개방, 피닉스 + 시차 4단 절정" },
+        { "at": 310.0, "end": 320.2, "label": "6막 · B안 12시어 합동 커튼콜", "accent": "#fef3c7", "detail": "310s 진입, 312s(292+20s) 커튼콜 12시어 한 장면(PC 2×6 아치 / 모바일 3×4)" },
+        { "at": 320.2, "end": 328.0, "label": "히든 에필로그 · All was well.", "accent": "#fef3c7", "detail": "320.2s(300.2+20s)부터 328s까지 에필로그 문구 및 여운" }
+      ]
+    }
+  },
+  "preFinale": {
+    "sealSparklerAt": -300,
+    "heraldSignalAt": -180,
+    "midRingAt": -120,
+    "resonanceWaveAt": -60,
+    "sleighGiftAt": -20,
+    "treeTenTierStart": -13,
+    "treeTenTierEnd": -4,
+    "countdownStart": -10,
+    "calmTransitionStart": -3,
+    "silenceStart": -1
+  },
+  "verticalLayers": [
+    { "layer": 1, "name": "최상단 아치", "fn": "spawnNishikiKamuro", "description": "수양버들 금관 3~5발 아치", "yRange": [0.10, 0.24] },
+    { "layer": 2, "name": "중상단 좌·우", "fn": "spawnSeoulDecalcomania+spawnOmagariTripleShell", "description": "멀티컬러 3중 동심구 거울 대칭", "yRange": [0.22, 0.36] },
+    { "layer": 3, "name": "하단 좌·우", "fn": "spawnDoubleVFanSweep", "description": "더블 부채꼴 골드 스윕", "yRange": [0.42, 0.58] },
+    { "layer": 4, "name": "지평선 배경", "fn": "spawnSeoulNiagaraCurtain", "description": "트리 뒤편 일직선 폭포 커튼", "yRange": [0.34, 0.62] }
+  ],
+  "actPalettes": {
+    "1": ["#f43f5e", "#3b82f6", "#fb923c", "#fde68a"],
+    "2": ["#ef4444", "#f97316", "#facc15", "#22c55e", "#38bdf8", "#a855f7"],
+    "3": ["#8b5cf6", "#c4b5fd", "#fde68a", "#fb7185"],
+    "4": ["#10b981", "#22d3ee", "#e879f9", "#fb7185"],
+    "5": ["#f43f5e", "#fb923c", "#fde68a", "#10b981", "#22d3ee", "#a855f7", "#e879f9", "#3b82f6"],
+    "6": ["#fde68a", "#fffbeb"]
+  },
+  "acts": {
+    "opening": {
+      "start": 0.0,
+      "end": 5.0,
+      "riseDuration": 3.2,
+      "targetHeightMult": 2.8,
+      "maxNdcY": 0.78,
+      "burstAt": 3.6,
+      "soundDelay": 0.18,
+      "colors": ["0xfde68a", "0xf43f5e", "0x38bdf8"]
+    },
+    "act1_ignition": {
+      "start": 5.0,
+      "end": 30.0,
+      "layer4_niagara": { "interval": 8.0, "width": 16.5, "topY": 6.2, "z": -5.5 },
+      "layer2_decalcomania": { "interval": 4.2, "offsetX": 8.5, "heightY": 12.5, "z": -4.5 },
+      "layer3_doubleVFan": { "interval": 5.0, "sideOffsetX": 9.2, "baseY": 0.6, "z": -2.5 }
+    },
+    "act2_fireworks": {
+      "start": 30.0,
+      "end": 120.0,
+      "clearSkyWindow": [118.0, 120.0],
+      "layer1_canopy": { "interval": 3.6, "yRange": [15.5, 19.0], "z": -6.0 },
+      "layer2_decalcomania": { "interval": 4.0, "offsetX": 8.8, "heightY": 13.0, "z": -4.5 },
+      "layer3_doubleVFan": { "interval": 4.5, "sideOffsetX": 9.2, "baseY": 0.6, "z": -2.5 },
+      "layer4_niagara": { "interval": 10.0, "width": 16.5, "topY": 6.2, "z": -5.5 }
+    },
+    "act3_wishes": {
+      "start": 120.0,
+      "end": 185.0,
+      "hiddenEnd": 180.0,
+      "hiddenShift": 20.0,
+      "useDefaultBlessings": false,
+      "sweepDuration": 0.7,
+      "coreColor": "0xfffbeb",
+      "maxDurationHidden": 60.0,
+      "hiddenConstellations": {
+        "start": 180.0,
+        "end": 234.0,
+        "baseWithoutShift": [160.0, 214.0],
+        "perItemDuration": 4.5,
+        "showLabels": true,
+        "order": ["dawn", "dew", "mist", "lake", "wave", "wind", "tree", "hill", "cloud", "sky", "sunset", "comet"]
+      }
+    },
+    "act4_cheers": {
+      "start": 185.0,
+      "hiddenStart": 234.0,
+      "hiddenEnd": 275.0,
+      "breathPause": [253.8, 255.0],
+      "hiddenBreathPause": [273.8, 275.0],
+      "end": 255.0,
+      "forceResetDuckingAt": 234.0,
+      "layer2_decalcomania": { "interval": 3.2, "offsetX": 8.5, "heightY": 13.0, "z": -4.5 },
+      "layer3_doubleVFan": { "interval": 3.0, "sideOffsetX": 9.2, "baseY": 0.6, "z": -2.5 },
+      "layer4_niagara": { "interval": 8.5, "width": 16.5, "topY": 6.2, "z": -5.5 }
+    },
+    "act5_climax": {
+      "start": 255.0,
+      "end": 290.0,
+      "hiddenStart": 275.0,
+      "hiddenEnd": 310.0,
+      "excludeGuardianFlight": true,
+      "phoenixRange": [255.0, 282.0],
+      "hiddenPhoenixRange": [275.0, 302.0],
+      "fourTierPhotoClimax": {
+        "range": [282.0, 290.0],
+        "hiddenRange": [302.0, 310.0],
+        "waveTimes": [282.0, 286.2],
+        "hiddenWaveTimes": [302.0, 306.2],
+        "staggerSec": [0.0, 0.25, 0.55, 0.85],
+        "layer1_kamuroArch": [
+          { "x": -5.5, "y": 17.5, "z": -6.0, "radius": 6.0 },
+          { "x": 0.0, "y": 19.2, "z": -6.2, "radius": 6.8 },
+          { "x": 5.5, "y": 17.5, "z": -6.0, "radius": 6.0 }
+        ],
+        "layer2_decalcomania": { "offsetX": 9.0, "heightY": 13.0, "z": -4.5 },
+        "layer3_doubleVFan": { "sideOffsetX": 9.5, "baseY": 0.6, "z": -2.5 },
+        "layer4_niagara": { "width": 17.0, "topY": 6.2, "z": -5.5 }
+      }
+    },
+    "act6_warmth": {
+      "start": 290.0,
+      "end": 308.0,
+      "hiddenStart": 310.0,
+      "hiddenEnd": 328.0,
+      "stopNewBurstsAt": 290.0,
+      "hiddenStopNewBurstsAt": 310.0,
+      "normalEpilogue": {
+        "range": [294.0, 299.9],
+        "text": "Merry Christmas"
+      },
+      "hiddenCurtain": {
+        "range": [312.0, 320.25],
+        "baseWithoutShift": [292.0, 300.25]
+      },
+      "hiddenEpilogue": {
+        "range": [320.2, 328.0],
+        "baseWithoutShift": [300.2, 308.0],
+        "text": "All was well.",
+        "showAllTwelveTogether": true,
+        "showLabels": true,
+        "layoutDesktop": "2x6-arch",
+        "layoutMobile": "3x4-grid",
+        "coreColor": "0xfffbeb",
+        "auraColor": "0xfde68a"
+      },
+      "postcard": { "width": 1600, "height": 1000, "grid": [4, 3] }
+    }
+  }
+}

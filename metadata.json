@@ -1,0 +1,6 @@
+{
+  "name": "3D Christmas Living World",
+  "description": "Interactive 3D Christmas wallpaper with fireworks finale, 12 constellations, and shared magic letter plaza.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

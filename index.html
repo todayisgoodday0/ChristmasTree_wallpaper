@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' wss://*.supabase.co https://*.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self';">
+<title>3D Christmas Living World - Fantasy Edition (Refactor-v2)</title>
+<style id="critical-css">
+  :root {
+    --font-system-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", Roboto, "Noto Sans KR", sans-serif;
+  }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100vh; height: 100dvh; height: -webkit-fill-available; position: fixed; inset: 0; overflow: hidden; touch-action: none; background: #050b14; color: #fff8e7; font-family: var(--font-system-sans); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #snap-lb-img { aspect-ratio: 16 / 9; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="public-letter-overlay" role="dialog" aria-modal="true" aria-labelledby="public-letter-title" style="display:none;position:fixed;z-index:70;inset:0;background:rgba(2,6,23,.70);align-items:center;justify-content:center;padding:18px;box-sizing:border-box">
+  <div style="width:min(380px,94vw);max-height:75dvh;overflow:auto;padding:22px 18px;border-radius:16px;border:3px double #a16207;background:linear-gradient(140deg,#fff9e9,#e9ce96);color:#4a250e;text-align:center;box-shadow:0 16px 50px #0009">
+    <h2 id="public-letter-title" style="font:700 18px Georgia,serif;margin:0 0 12px">💌 광장의 마법 서신</h2>
+    <p id="public-letter-text" style="font:700 18px/1.7 system-ui;overflow-wrap:anywhere;white-space:pre-wrap"></p>
+    <button id="public-letter-close" type="button" style="min-height:44px;padding:8px 22px;border-radius:12px;background:#78350f;color:#fff8e7;border:0;font-weight:700">닫기</button>
+  </div>
+</div>
+
+<div id="messenger-ticker" aria-live="polite"></div>
+<div id="global-notice-banner" role="status" aria-live="polite" hidden>
+  <span class="gnb-badge">공지</span>
+  <span id="global-notice-text"></span>
+  <button type="button" id="global-notice-close" aria-label="공지 닫기">✕</button>
+</div>
+<button type="button" id="room-pill" aria-controls="room-panel" aria-expanded="false">🕯️ 나만의 숲</button>
+<section id="room-panel" aria-label="크리스마스 서신함 및 광장" role="dialog" aria-modal="false">
+  <div class="room-header"><strong id="room-panel-title">🕯️ 나만의 숲</strong><span class="rh-actions"><button type="button" id="room-admin-open" title="관리자 콘솔" aria-label="관리자 콘솔">🛡️</button><button type="button" id="room-close" aria-label="닫기">✕</button></span></div>
+  <div class="room-top-meta">
+    <div class="room-compact-bar">
+      <div class="room-compact-summary">
+        <span id="room-compact-label">🕯️ 개인 모드</span>
+        <span class="room-compact-count" id="room-compact-count">0명</span>
+      </div>
+      <button type="button" class="room-compact-btn" id="room-compact-refresh" title="목록 새로고침" aria-label="새로고침">↻</button>
+      <button type="button" class="room-compact-btn" id="room-meta-toggle" aria-expanded="false" aria-controls="room-meta-drawer">설정</button>
+    </div>
+    <div id="room-announcement-bar" hidden></div>
+    <div id="room-leave-confirm" hidden role="group" aria-label="광장 나가기 확인"><p>광장에서 나갈까요? 띄운 서신은 그대로 남아 있어요.</p>
+      <div class="room-confirm-actions"><button id="room-leave-cancel" type="button">계속 머물기</button><button id="room-leave-yes" type="button">나가기</button></div>
+    </div>
+    <div id="room-meta-drawer">
+      <p id="room-status" role="status" aria-live="polite">🕯️ 개인 모드로 감상 중</p>
+      <div id="room-count-row">🟢 현재 <b id="room-count">0</b>명 참여 중</div>
+      <div id="room-joined-bar" hidden>
+        <span class="rjb-name" id="room-joined-name">⭐ 마법사</span>
+        <span class="rjb-btns">
+          <button type="button" id="room-edit-name">변경</button>
+          <button type="button" id="room-leave" hidden>나가기</button>
+        </span>
+      </div>
+      <div id="room-presence-bar" hidden aria-live="polite">
+        <div id="room-presence-head"><span>🟢 함께 있는 마법사</span><span id="room-presence-num">0명</span></div>
+        <div id="room-presence-chips" role="list" aria-label="실시간 접속자 명단"></div>
+      </div>
+      <div id="room-identity" hidden style="margin:6px 0;padding:9px;border:1px solid #a88b56;border-radius:12px;">
+        <label for="room-nickname" style="display:block;margin-bottom:4px">✨ 나의 마법 이름 (2~12자)</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><input id="room-nickname" maxlength="12" autocomplete="off" placeholder="예: 별빛마법사" style="flex:1;min-width:130px;padding:9px;border-radius:8px;color:#1c1821;background:#fff8e8"><button id="room-join" type="button">✨ 광장 입장</button></div>
+        <div id="room-name-error" role="alert" style="color:#ffd4a0;font-size:12px"></div>
+        <small>닉네임은 광장에 공개돼요. 실명·연락처는 피해 주세요.</small>
+      </div>
+      <div id="room-membership" aria-live="polite"></div>
+    </div>
+  </div>
+  <div id="room-feed-head">
+    <div id="room-feed-title"><strong id="room-feed-label">💌 마법 서신함</strong><span id="room-feed-count">0개</span></div>
+    <div id="house-filter-bar" role="tablist" aria-label="가문별 서신 필터">
+      <button type="button" class="hf-chip active" data-house="all" aria-pressed="true">전체</button>
+      <button type="button" class="hf-chip" data-house="#AE0001" aria-pressed="false">🦁</button>
+      <button type="button" class="hf-chip" data-house="#EEBA35" aria-pressed="false">🦡</button>
+      <button type="button" class="hf-chip" data-house="#223164" aria-pressed="false">🦅</button>
+      <button type="button" class="hf-chip" data-house="#2A623D" aria-pressed="false">🐍</button>
+    </div>
+  </div>
+  <ul id="room-wishes" aria-label="마법 서신 목록"></ul>
+  <div id="room-footer"><button type="button" id="room-compose-btn">💌 나도 서신 띄우기</button></div>
+</section>
+
+<button type="button" id="mobile-hint-btn" title="메뉴 이름표 보기" aria-label="메뉴 이름표 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>메뉴 이름</span></button>
+<div id="presence-widget" aria-label="광장 접속자 상태">
+  <button type="button" id="presence-chip" aria-expanded="false" aria-controls="presence-popover"><span id="presence-dot">🟡</span><span id="presence-count">광장 입장</span><span id="presence-rotating"></span></button>
+  <div id="presence-popover" hidden role="region" aria-label="함께 있는 마법사">
+    <div class="presence-head"><strong>✨ 함께 있는 마법사</strong><button id="presence-close" type="button" aria-label="목록 닫기">✕</button></div>
+    <p id="presence-summary">광장에 입장하면 표시됩니다.</p>
+    <ul id="room-participants" aria-label="현재 접속자"><li>입장하면 표시됩니다.</li></ul>
+    <button id="presence-to-room" type="button">🏠 광장으로 이동</button>
+  </div>
+</div>
+<button type="button" id="menu-toggle" aria-label="메뉴 끄기" title="메뉴 끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>메뉴 끄기</span></button>
+<div id="top-bar">
+  <button type="button" class="ctrl-btn" id="btn-bg"><span class="m-ico"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span><span class="m-txt">배경</span><span class="m-val">겨울밤</span></button>
+  <button type="button" class="ctrl-btn" id="btn-auto"><span class="m-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg></span><span class="m-txt">자동낮밤</span><span class="m-val">ON</span></button>
+  <span class="dock-sep"></span>
+  <button type="button" class="ctrl-btn" id="btn-tree"><span class="m-ico"><svg viewBox="0 0 24 24"><path d="M12 2 5 11h4l-3 6h12l-3-6h4Z"/><path d="M12 17v5"/></svg></span><span class="m-txt">트리</span><span class="m-val">전나무</span></button>
+  <button type="button" class="ctrl-btn" id="btn-view"><span class="m-ico"><svg viewBox="0 0 24 24"><path d="M2 8V4h4M22 8V4h-4M2 16v4h4M22 16v4h-4"/><circle cx="12" cy="12" r="3"/></svg></span><span class="m-txt">시점</span><span class="m-val">기본</span></button>
+  <button type="button" class="ctrl-btn" id="btn-sleigh"><span class="m-ico"><svg viewBox="0 0 24 24"><path d="M4 17h15a3 3 0 0 0 3-3"/><path d="M6 17v-5h8l3 5"/><path d="M14 7v5"/></svg></span><span class="m-txt">썰매</span><span class="m-val">루돌프 썰매</span></button>
+  <button type="button" class="ctrl-btn" id="btn-snow"><span class="m-ico"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/></svg></span><span class="m-txt">적설량</span><span class="m-val">0%</span></button>
+  <button type="button" class="ctrl-btn" id="btn-deco"><span class="m-ico"><svg viewBox="0 0 24 24"><path d="m12 2 2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6Z"/></svg></span><span class="m-txt">장식</span><span class="m-val">OFF</span></button>
+  <span class="dock-sep"></span>
+  <button type="button" class="ctrl-btn" id="btn-globe"><span class="m-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="7"/><path d="M6 19h12l1 3H5Z"/></svg></span><span class="m-txt">스노우볼</span><span class="m-val">OFF</span></button>
+  <button type="button" class="ctrl-btn" id="btn-music"><span class="m-ico"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span class="m-txt">사운드</span><span class="m-val">설정</span></button>
+  <span class="dock-sep"></span>
+  <button type="button" class="ctrl-btn" id="btn-wish"><span class="m-ico"><svg viewBox="0 0 24 24"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><path d="M16 8 2 22"/></svg></span><span class="m-txt">마법 서신</span><span class="m-val">쓰기</span></button>
+  <button type="button" class="ctrl-btn" id="btn-share"><span class="m-ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span class="m-txt">공유</span><span class="m-val">복사</span></button>
+  <button type="button" class="ctrl-btn" id="btn-snap"><span class="m-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span class="m-txt">캡쳐</span><span class="m-val">저장</span></button>
+  <button type="button" class="ctrl-btn" id="btn-finale"><span class="m-ico"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><span class="m-txt">피날레</span><span class="m-val">실행</span></button>
+</div>
+
+<div id="crystal-timer">
+  <div id="ct-label">✨ CHRISTMAS EVE COUNTDOWN ✨</div>
+  <div id="ct-val">05 : 00</div>
+</div>
+<div id="big-sec-cd">60</div>
+<div id="toast-msg"></div>
+
+
+<div id="wish-modal" class="parchment-modal">
+  <div style="font-weight:bold; font-size:15.5px;">📜 마법 서신</div>
+  <div id="wish-count-label">0 / 5</div>
+  <input type="text" id="wish-input" maxlength="45" placeholder="소원을 적어 보세요">
+  <div id="wish-char-count" style="font-size:11px; text-align:right; color:#78350f; font-variant-numeric:tabular-nums; margin-top:-3px;">0 / 45</div>
+  <div id="wish-public-warn">참여자들에게 공개될 수 있습니다.</div>
+  <div class="seal-row" id="seal-selector" role="radiogroup" aria-label="수호 인장 선택">
+    <button type="button" class="seal-opt selected" data-col="#AE0001" style="background:radial-gradient(circle at 32% 28%,#d93829,#AE0001 52%,#690001);" title="붉은 사자" aria-label="붉은 사자" aria-checked="true" role="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2c1.4 1.2 2.4 1 3.7.4.5 1.4 1.3 2 2.7 2.2-.3 1.4.2 2.5 1.2 3.5-1 1.1-1.3 2.3-.9 3.7-1.2.8-1.9 1.9-2 3.4-1.4.2-2.6.9-3.4 2.1L12 19.6l-1.3-1.1c-.8-1.2-2-1.9-3.4-2.1-.1-1.5-.8-2.6-2-3.4.4-1.4.1-2.6-.9-3.7 1-1 1.5-2.1 1.2-3.5 1.4-.2 2.2-.8 2.7-2.2 1.3.6 2.3.8 3.7-.4Z"/><path d="M9.6 10.6h.01M14.4 10.6h.01M10.4 13.6h3.2l-1.6 1.8Z"/></svg></button>
+    <button type="button" class="seal-opt" data-col="#EEBA35" style="background:radial-gradient(circle at 32% 28%,#ffe484,#EEBA35 58%,#9e6d0b);" title="황금 오소리" aria-label="황금 오소리" aria-checked="false" role="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 8.5 7 5l3 2.2h4L17 5l1.5 3.5c1.1 2.2.8 5.2-.8 7.2L12 19.5l-5.7-3.8c-1.6-2-1.9-5-.8-7.2Z"/><path d="M9.4 7.5 8.2 15M14.6 7.5l1.2 15M10.6 16.5h2.8"/><circle cx="9.8" cy="11.6" r=".8" fill="currentColor" stroke="none"/><circle cx="14.2" cy="11.6" r=".8" fill="currentColor" stroke="none"/></svg></button>
+    <button type="button" class="seal-opt" data-col="#223164" style="background:radial-gradient(circle at 32% 28%,#4c6cb8,#223164 56%,#0d1738);" title="푸른 독수리" aria-label="푸른 독수리" aria-checked="false" role="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.2c.8-.9 2-.9 2.6.1l1.2.9-1 .8c2.6-1 5.1-.5 6.4 1.6-1.9-.2-3.5.7-4.7 2.1l2.1.4c-1.6 1.2-3.5 1.8-5.4 1.9l.8 4.4-2-1.1-2 1.1.8-4.4c-1.9-.1-3.8-.7-5.4-1.9l2.1-.4c-1.2-1.4-2.8-2.3-4.7-2.1 1.3-2.1 3.8-2.6 6.4-1.6L10 7.2c.4-.8 1.2-1 2-1Z"/></svg></button>
+    <button type="button" class="seal-opt" data-col="#2A623D" style="background:radial-gradient(circle at 32% 28%,#4c9a68,#2A623D 56%,#12311d);" title="초록 뱀" aria-label="초록 뱀" aria-checked="false" role="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.2c1.8 0 2.5-1.1 1.5-2.1-.9-.8-2.8-.6-3.7.7-1 1.3-.3 3 1.4 3.5 2.5.7 3.7 2.2 3.1 4-.7 2-3.3 2.7-6.2 2.2-2.6-.5-4.3.7-4.1 2.5.2 1.7 2.2 2.8 5.2 2.6 2.8-.2 5.3-1.2 6.5-2.6"/><circle cx="15.1" cy="5.4" r=".7" fill="currentColor" stroke="none"/></svg></button>
+  </div>
+  <div class="modal-btns">
+    <button type="button" class="m-btn m-ok" id="wish-save">✨ 마법 서신 띄우기</button>
+    <button type="button" class="m-btn m-cancel" id="wish-clear">초기화</button>
+    <button type="button" class="m-btn m-cancel" id="wish-close">닫기</button>
+  </div>
+</div>
+<div id="asmr-modal" class="parchment-modal">
+  <div style="font-weight:bold; font-size:15px;">🎶 마법 오두막 사운드 믹서</div>
+  <div style="display:flex; gap:6px; justify-content:center;">
+    <button type="button" class="m-btn m-ok" id="asmr-preset" style="font-size:11.5px; padding:5px 11px;">✨ 전체 분위기 켜기</button>
+    <button type="button" class="m-btn m-cancel" id="asmr-mute-all" style="font-size:11.5px; padding:5px 11px;">🔇 모두 끄기</button>
+  </div>
+  <div class="asmr-row"><label for="quality-select">📱 화면 품질</label><select id="quality-select" aria-label="화면 품질" style="font-size:16px;min-height:44px;border-radius:8px;padding:5px;background:#fff8e7;color:#3e1f07"><option value="auto">자동</option><option value="high">고품질</option><option value="balanced">균형</option><option value="low">절전</option></select></div>
+  <div class="bgm-pills" id="bgm-track-bar">
+    <button type="button" class="bgm-pill active" data-track="0">겨울 오르골</button>
+    <button type="button" class="bgm-pill" data-track="1">메리 크리스마스</button>
+    <button type="button" class="bgm-pill" data-track="2">고요한 밤</button>
+  </div>
+  <div class="asmr-grid-ls">
+    <div class="asmr-row"><span>🎵 오르골 BGM</span><input type="range" id="vol-music" min="0" max="100" value="0"></div>
+    <div class="asmr-row"><span>🔥 벽난로 장작불</span><input type="range" id="vol-fire" min="0" max="100" value="0"></div>
+    <div class="asmr-row"><span>🌬️ 겨울 밤바람</span><input type="range" id="vol-wind" min="0" max="100" value="0"></div>
+    <div class="asmr-row"><span>🚂 기차 증기·방울</span><input type="range" id="vol-train" min="0" max="100" value="0"></div>
+  </div>
+  <button type="button" class="bgm-pill active" id="btn-sfx-toggle" style="width:100%; padding:6px 10px;">🔔 효과음 &amp; 상호작용: ON</button>
+  <div style="font-size:10px; opacity:0.68; text-align:center;">100% Web Audio 실시간 합성 · 저작권 무료</div>
+  <div class="modal-btns"><button type="button" class="m-btn m-ok" id="asmr-close">닫기</button></div>
+</div>
+
+<div id="snap-modal" class="parchment-modal" role="dialog" aria-modal="true" aria-labelledby="snap-modal-title">
+  <div class="snap-head">
+    <div id="snap-modal-title" class="snap-title">엽서 보관함</div>
+    <button type="button" class="snap-x" id="snap-close" aria-label="엽서 창 닫기">✕</button>
+  </div>
+  <div class="snap-tabs" role="tablist" aria-label="엽서 메뉴">
+    <button type="button" class="snap-tab active" id="snap-tab-create" role="tab" aria-selected="true">만들기</button>
+    <button type="button" class="snap-tab" id="snap-tab-gallery" role="tab" aria-selected="false">로컬 갤러리</button>
+  </div>
+  <div id="snap-create-view" class="snap-panel" role="tabpanel">
+    <div class="snap-preview-wrap">
+      <canvas id="snap-preview-canvas" width="640" height="400" aria-label="엽서 미리보기"></canvas>
+    </div>
+    <div class="snap-meta-line" id="snap-meta-line">현재 장면 · 기본 엽서</div>
+    <div class="snap-frames" role="group" aria-label="엽서 프레임 선택">
+      <button type="button" class="snap-frame-btn active" data-frame="none">기본 엽서</button>
+      <button type="button" class="snap-frame-btn" data-frame="parchment">양피지 & 인장</button>
+      <button type="button" class="snap-frame-btn" data-frame="frost">겨울 서리 액자</button>
+      <button type="button" class="snap-frame-btn is-curtain" data-frame="curtain12" id="snap-frame-curtain" hidden>열두 별 기념</button>
+      <button type="button" class="snap-frame-btn is-curtain" data-frame="curtain12_dense" id="snap-frame-curtain-dense" hidden>열두 별 (고밀도)</button>
+      <button type="button" class="snap-frame-btn is-ny" data-frame="ny_gold" hidden>샴페인 골드</button>
+      <button type="button" class="snap-frame-btn is-ny" data-frame="ny_dawn" hidden>새벽 해돋이</button>
+      <button type="button" class="snap-frame-btn is-ny" data-frame="ny_polaroid" hidden>기념 폴라로이드</button>
+    </div>
+    <div class="snap-actions">
+      <button type="button" class="snap-primary" id="snap-save-btn">저장 및 갤러리 보관</button>
+      <button type="button" class="snap-secondary" id="snap-close-alt">닫기</button>
+    </div>
+    <div class="snap-footnote">저장한 엽서는 이 기기 브라우저에만 보관됩니다 · 서버 전송 없음</div>
+  </div>
+  <div id="snap-gallery-view" class="snap-panel" role="tabpanel" hidden>
+    <div class="snap-gallery-grid" id="snap-gallery-grid"></div>
+    <div class="snap-footnote" id="snap-gallery-footnote">최대 24장 보관 (이 기기 브라우저 전용 · 초과 시 오래된 항목 자동 정리)</div>
+  </div>
+</div>
+<div id="snap-lightbox" role="dialog" aria-modal="true" aria-label="엽서 크게 보기">
+  <img id="snap-lb-img" alt="저장된 크리스마스 엽서" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+  <div class="snap-lb-meta" id="snap-lb-meta"></div>
+  <div class="snap-lb-actions">
+    <button type="button" class="snap-lb-btn primary" id="snap-lb-dl">기기 저장</button>
+    <button type="button" class="snap-lb-btn danger" id="snap-lb-del">삭제</button>
+    <button type="button" class="snap-lb-btn" id="snap-lb-close">닫기</button>
+  </div>
+</div>
+<div id="admin-modal" class="parchment-modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+  <div class="adm-head">
+    <div class="adm-title-wrap">
+      <div id="admin-modal-title">🛡️ 관리자 콘솔</div>
+      <span class="adm-conn-badge offline" id="adm-conn-badge">개인모드</span>
+    </div>
+    <button type="button" class="adm-close-x" id="admin-close-x" aria-label="닫기">✕</button>
+  </div>
+  <div class="adm-body">
+  <div id="admin-login-view" style="display:flex; flex-direction:column; gap:10px;">
+    <div style="font-size:12px; opacity:0.84; line-height:1.45;">Supabase Auth 관리자 계정으로 인증합니다. 권한 검증은 서버 RPC(xmas_is_admin)에서 수행됩니다.</div>
+    <div class="admin-field"><label for="admin-email">이메일</label><input type="email" id="admin-email" autocomplete="username" placeholder="admin@example.com"></div>
+    <div class="admin-field"><label for="admin-password">비밀번호</label><input type="password" id="admin-password" autocomplete="current-password" placeholder="••••••••"></div>
+    <div class="admin-msg" id="admin-login-msg" role="alert"></div>
+    <div class="adm-footer">
+      <button type="button" class="adm-btn" id="admin-close-login">닫기</button>
+      <button type="button" class="adm-btn primary" id="admin-login-btn">🔑 관리자 로그인</button>
+    </div>
+  </div>
+  <div id="admin-panel-view" hidden>
+    <div class="admin-stats">
+      <div class="admin-stat">연결 상태<b id="adm-stat-conn">-</b></div>
+      <div class="admin-stat">실시간 접속자<b id="adm-stat-users">0명</b></div>
+      <div class="admin-stat">현재 광장 서신<b id="adm-stat-wishes">0개</b></div>
+    </div>
+    <div class="adm-tabs" role="tablist" aria-label="관리자 콘솔 탭">
+      <button type="button" class="adm-tab active" data-adm-tab="ops" role="tab" aria-selected="true">운영 제어</button>
+      <button type="button" class="adm-tab" data-adm-tab="qa" role="tab" aria-selected="false">QA · 진단</button>
+    </div>
+
+    <div class="adm-tab-pane" id="adm-pane-ops" role="tabpanel">
+      <div class="adm-card">
+        <div class="adm-card-head">
+          <span>🎄 크리스마스 피날레 · 서신 제어</span>
+          <span class="adm-card-hint">히든 328초 / 공용 308초</span>
+        </div>
+        <div class="adm-grid-2">
+          <button type="button" class="adm-btn primary" id="adm-act-finale">🎆 공용 피날레</button>
+          <button type="button" class="adm-btn gold" id="adm-act-hidden-finale" title="히든 3막·열두 별 포함 328초 실행">✨ 히든 피날레</button>
+          <button type="button" class="adm-btn" id="adm-act-stop-finale">⏹ 피날레 중지</button>
+          <button type="button" class="adm-btn" id="adm-act-lock-wishes">🔓 서신 열림</button>
+        </div>
+      </div>
+
+      <div class="adm-card">
+        <div class="adm-card-head">
+          <span>🎆 2027 새해 피날레 제어</span>
+          <span class="adm-card-hint">5막 180초 · 부산대교</span>
+        </div>
+        <div class="adm-grid-2">
+          <button type="button" class="adm-btn primary" id="adm-ny-start">🎆 새해 피날레 시작</button>
+          <button type="button" class="adm-btn gold" id="adm-ny-countdown">⏱ 2막 10→1 이동</button>
+          <button type="button" class="adm-btn" id="adm-ny-drive">🚗 드라이빙 직행</button>
+          <button type="button" class="adm-btn" id="adm-ny-stop">⏹ 새해 피날레 중지</button>
+        </div>
+      </div>
+
+      <div class="adm-card">
+        <div class="adm-card-head">
+          <span>전체 공지 배너</span>
+          <span class="adm-card-hint" id="adm-ann-count">0 / 80</span>
+        </div>
+        <input type="text" class="adm-input" id="adm-announcement-input" maxlength="80" placeholder="최상단 중앙에 표시할 공지를 입력하세요">
+        <div class="adm-grid-2">
+          <button type="button" class="adm-btn primary" id="adm-announcement-save">📢 공지 게시</button>
+          <button type="button" class="adm-btn" id="adm-announcement-clear">지움</button>
+        </div>
+      </div>
+
+      <div class="adm-card">
+        <div class="adm-card-head">
+          <span>접속자 검색 · 차단</span>
+          <span class="adm-card-hint" id="adm-dir-count">0명 표시</span>
+        </div>
+        <input type="text" class="adm-input" id="adm-user-search" autocomplete="off" placeholder="닉네임, 초성(예: ㅂㅂ), 또는 UUID 검색">
+        <div class="adm-user-list" id="adm-user-list" role="listbox" aria-label="접속자 및 작성자 목록"></div>
+        <div class="adm-selected-bar" id="adm-selected-bar" hidden>
+          <span id="adm-selected-label">선택됨</span>
+          <button type="button" class="adm-btn compact" id="adm-uid-copy">UUID 복사</button>
+        </div>
+        <div class="adm-inline-row">
+          <input type="text" class="adm-input" id="adm-ban-uid" placeholder="대상 user_id (UUID 또는 닉네임)">
+          <select class="adm-input" id="adm-ban-min" aria-label="차단 기간">
+            <option value="60">60분</option>
+            <option value="1440">24시간</option>
+            <option value="0">영구</option>
+          </select>
+        </div>
+        <div class="adm-grid-2">
+          <button type="button" class="adm-btn primary" id="adm-ban-btn">🛡️ 차단</button>
+          <button type="button" class="adm-btn" id="adm-unban-btn">✅ 해제</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="adm-tab-pane" id="adm-pane-qa" role="tabpanel" hidden>
+      <div class="adm-card">
+        <div class="adm-card-head">
+          <span>🎄 크리스마스 맵 카운트다운 QA</span>
+          <span class="adm-card-hint">트리 월드 전용</span>
+        </div>
+        <div class="adm-grid-4">
+          <button type="button" class="adm-btn compact adm-qa-sec" data-sec="300">5분전</button>
+          <button type="button" class="adm-btn compact adm-qa-sec" data-sec="180">3분전</button>
+          <button type="button" class="adm-btn compact adm-qa-sec" data-sec="120">2분전</button>
+          <button type="button" class="adm-btn compact adm-qa-sec" data-sec="64">1분전</button>
+          <button type="button" class="adm-btn compact adm-qa-sec" data-sec="12">10초전</button>
+          <button type="button" class="adm-btn compact adm-qa-sec" data-sec="0">실시간</button>
+          <button type="button" class="adm-btn compact" id="adm-qa-reset">초기화</button>
+        </div>
+      </div>
+
+      <div class="adm-card">
+        <div class="adm-card-head">
+          <span>🎆 2027 새해 맵 피날레 QA</span>
+          <span class="adm-card-hint">부산대교 3막·커튼콜</span>
+        </div>
+        <div class="adm-grid-4">
+          <button type="button" class="adm-btn compact" id="adm-ny-qa-prologue">3분전</button>
+          <button type="button" class="adm-btn compact adm-ny-qa" data-ny-sec="0">1막</button>
+          <button type="button" class="adm-btn compact adm-ny-qa" data-ny-sec="120">2막</button>
+          <button type="button" class="adm-btn compact adm-ny-qa" data-ny-sec="240">3막</button>
+          <button type="button" class="adm-btn compact adm-ny-qa" data-ny-sec="360">4막 드론</button>
+          <button type="button" class="adm-btn compact adm-ny-qa" data-ny-sec="660">커튼콜</button>
+          <button type="button" class="adm-btn compact" id="adm-ny-qa-drive">드라이빙</button>
+          <button type="button" class="adm-btn compact" id="adm-ny-qa-stop">중지</button>
+          <button type="button" class="adm-btn compact" id="adm-ny-qa-switch">새해 전환</button>
+        </div>
+      </div>
+
+      <div class="adm-card">
+        <div class="adm-card-head">
+          <span>연결 진단 · 감사 로그</span>
+          <span class="adm-card-hint">관리자 전용</span>
+        </div>
+        <div class="adm-grid-2">
+          <button type="button" class="adm-btn compact" id="adm-act-refresh">↻ 동기화</button>
+          <button type="button" class="adm-btn compact" id="adm-act-diag">🩺 진단</button>
+          <button type="button" class="adm-btn compact" id="adm-act-logs">📋 감사 로그</button>
+          <button type="button" class="adm-btn compact" id="adm-act-copy">로그 복사</button>
+        </div>
+        <div id="admin-diag-box" aria-live="polite">진단 버튼을 눌러 상태를 확인하세요.</div>
+        <div id="admin-logs-box" hidden aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="admin-msg ok" id="admin-panel-msg" role="status"></div>
+  </div>
+  </div>
+  <div class="adm-footer adm-pinned-footer" id="admin-panel-footer" hidden>
+    <button type="button" class="adm-btn" id="adm-act-logout">로그아웃</button>
+    <button type="button" class="adm-btn primary" id="admin-close-panel">닫기</button>
+  </div>
+</div>
+
+<div id="finale-banner" aria-live="polite"></div>
+<div id="ny-drive-hud" aria-label="차량 컨트롤">
+  <button type="button" class="nyd-btn active" id="nyd-lights" title="전조등 모드">라이트 <span id="nyd-lights-val">하향</span></button>
+  <button type="button" class="nyd-btn" id="nyd-hazard" title="비상등 깜빡이">비상등</button>
+  <button type="button" class="nyd-btn" id="nyd-wiper" title="앞유리 와이퍼">와이퍼</button>
+  <button type="button" class="nyd-btn" id="nyd-radio" title="겨울 바다 Lo-Fi 라디오">라디오</button>
+</div>
+<div id="ui-wrap">
+  <div id="countdown-hms" aria-live="polite">00:05:00</div>
+  <div id="merry" title="피날레 중 터치하여 컨트롤 열기">MERRY CHRISTMAS</div>
+  <div id="finale-hud" aria-label="피날레 컨트롤">
+    <div class="fh-head">
+      <span class="fh-phase-label" id="fh-phase-label">1막 · 점등</span>
+      <div class="fh-head-right">
+        <span class="fh-time" id="fh-time">05:00</span>
+        <button type="button" class="fh-save" id="fh-save" title="기념 이미지 저장">📸 저장</button>
+        <button type="button" class="fh-sound" id="fh-sound" aria-label="소리 켜기 또는 음소거">🔊 소리</button>
+        <button type="button" class="fh-stop" id="fh-stop">중지</button>
+      </div>
+    </div>
+    <div class="fh-row">
+      <div class="fh-steps">
+        <button type="button" class="fh-chip" data-jump="3" title="1막 · 점등"><span class="fh-lbl-full">1막 점등</span><span class="fh-lbl-short">1막</span></button>
+        <button type="button" class="fh-chip" data-jump="30" title="2막 · 불꽃"><span class="fh-lbl-full">2막 불꽃</span><span class="fh-lbl-short">2막</span></button>
+        <button type="button" class="fh-chip" data-jump="120" title="3막 · 소원"><span class="fh-lbl-full">3막 소원</span><span class="fh-lbl-short">3막</span></button>
+        <button type="button" class="fh-chip fh-hidden-only" data-jump="160" title="열두 별"><span class="fh-lbl-full">열두 별</span><span class="fh-lbl-short">열두 별</span></button>
+        <button type="button" class="fh-chip" data-jump="185" title="4막 · 환호"><span class="fh-lbl-full">4막 환호</span><span class="fh-lbl-short">4막</span></button>
+        <button type="button" class="fh-chip" data-jump="255" title="5막 · 절정"><span class="fh-lbl-full">5막 절정</span><span class="fh-lbl-short">5막</span></button>
+        <button type="button" class="fh-chip" data-jump="290" title="6막 · 온기"><span class="fh-lbl-full">6막 온기</span><span class="fh-lbl-short">6막</span></button>
+        <button type="button" class="fh-chip fh-hidden-only" data-jump="292" title="히든 커튼콜 · 열두 별"><span class="fh-lbl-full">커튼콜</span><span class="fh-lbl-short">콜</span></button>
+      </div>
+    </div>
+    <div class="fh-prog" aria-hidden="true">
+      <i id="fh-prog-fill"></i>
+      <span class="fh-marker fh-hidden-only" style="left:54.88%" title="열두 별 시작 (180s)"></span>
+      <span class="fh-marker is-curtain fh-hidden-only" style="left:95.12%" title="커튼콜 (312s)"></span>
+    </div>
+  </div>
+  <div id="finale-hint-sub">빈 화면 터치: 폭죽 · 캐릭터 터치: 인사 · 하단: 메뉴</div>
+  <div id="date-badge">
+    <span id="today-str"></span><span class="divider">|</span>
+    <span id="clock-str"></span><span class="divider">|</span>
+    <span id="dday-pill"></span>
+  </div>
+</div>
+<div id="runtime-error" role="alert" style="display:none;position:fixed;top:72px;left:12px;right:12px;z-index:9999;padding:10px 42px 10px 12px;border-radius:12px;background:#451a1a;border:1px solid rgba(252,165,165,0.45);color:white;font:13px/1.4 system-ui;box-shadow:0 8px 24px rgba(0,0,0,0.45)"><span id="runtime-error-text"></span><button type="button" id="runtime-error-close" aria-label="오류 안내 닫기" style="position:absolute;top:50%;right:8px;transform:translateY(-50%);width:28px;height:28px;border-radius:999px;border:0;background:rgba(255,255,255,0.16);color:#fff;cursor:pointer;font-size:14px">✕</button></div>
+<button type="button" id="postcard-cta-btn" aria-label="감사한 마음을 담아 남기는 기념 엽서 열기"><span class="pc-wax-seal" aria-hidden="true">★</span><span class="pc-stamp-text">감사한 마음을 담아 남기는 기념 엽서</span></button>
+<script>(()=>{let lastErr='';const btn=document.getElementById('runtime-error-close'),box=document.getElementById('runtime-error'),txt=document.getElementById('runtime-error-text');if(btn&&box)btn.addEventListener('click',()=>{box.style.display='none';});function show(msg){const s=String(msg||'').replace(/apikey=[^&\s'"]+/gi,'apikey=***');if(!box||!txt||!s||s===lastErr)return;if(/ResizeObserver loop|Extension context|WebSocket.*(not allowed|blocked)|SecurityError.*wss:/i.test(s))return;lastErr=s;txt.textContent=s.slice(0,220);box.style.display='block';}window.addEventListener('error',e=>show('실행 오류: '+(e.message||e)));window.addEventListener('unhandledrejection',e=>show('비동기 오류: '+String(e.reason?.message||e.reason||e)));})();</script>
+
+<script>
+// Set these two values after running supabase_schema_secure.sql.
+window.XMAS_SUPABASE_CONFIG = Object.freeze({
+  url: 'https://qpqhyzggfgyhrwmgfhgz.supabase.co',
+  publishableKey: 'sb_publishable_XuxFykQanj_aS5kVhQt68g_w2Q5VVg2',
+  roomId: '00000000-0000-4000-8000-000000000048'
+});
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
