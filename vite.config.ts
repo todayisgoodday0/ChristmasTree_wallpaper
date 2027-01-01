@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: './',
+    base: '/https://github.com/todayisgoodday0/ChristmasTree_wallpaper/',
     plugins: [
       react(),
       tailwindcss(),
